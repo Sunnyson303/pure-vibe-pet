@@ -129,6 +129,20 @@
       '" ry="' + ry + '" fill="#171426" opacity=".17"/>';
   }
 
+  function blushSvg(opts) {
+    const o = opts || {};
+    const x1 = o.x1 === undefined ? 31 : o.x1;
+    const x2 = o.x2 === undefined ? 95 : o.x2;
+    const y = o.y === undefined ? 67 : o.y;
+    const rx = o.rx === undefined ? 7 : o.rx;
+    const ry = o.ry === undefined ? 4 : o.ry;
+    const color = o.color || "#ff93a8";
+    const opacity = o.opacity === undefined ? ".38" : String(o.opacity);
+    return '<g class="blush" fill="' + color + '" opacity="' + opacity + '">' +
+      '<ellipse cx="' + x1 + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"/>' +
+      '<ellipse cx="' + x2 + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"/></g>';
+  }
+
   /**
    * Shared eyes for all built-in characters. Every state has a distinct shape.
    * Options let each character choose its own eye colour and placement.
@@ -170,16 +184,18 @@
       let markup = '<g class="eye' + blink + '">';
       if (o.solidEyes) {
         markup += '<ellipse cx="' + cx + '" cy="' + y + '" rx="' + erx + '" ry="' + ery + '" fill="' + eyeFill + '"/>';
-        markup += '<ellipse cx="' + (cx + dx - erx * 0.3) + '" cy="' + (y + dy - ery * 0.36) + '" rx="' + (erx * 0.28) + '" ry="' + (ery * 0.24) + '" fill="' + glint + '"/>';
+        markup += '<ellipse cx="' + (cx + dx - erx * 0.3) + '" cy="' + (y + dy - ery * 0.36) + '" rx="' + (erx * 0.3) + '" ry="' + (ery * 0.26) + '" fill="' + glint + '"/>';
+        markup += '<circle cx="' + (cx + dx + erx * 0.3) + '" cy="' + (y + dy + ery * 0.28) + '" r="' + Math.max(1.15, erx * 0.14) + '" fill="' + glint + '" opacity=".9"/>';
         if (wide) {
-          markup += '<circle cx="' + (cx + dx + erx * 0.35) + '" cy="' + (y + dy + ery * 0.25) + '" r="' + Math.max(1.2, erx * 0.16) + '" fill="' + glint + '"/>';
+          markup += '<circle cx="' + (cx + dx - erx * 0.02) + '" cy="' + (y + dy + ery * 0.34) + '" r="' + Math.max(1.1, erx * 0.13) + '" fill="' + glint + '" opacity=".85"/>';
         }
       } else {
         markup += '<ellipse cx="' + cx + '" cy="' + y + '" rx="' + erx + '" ry="' + ery + '" fill="' + eyeFill + '" stroke="' + stroke + '" stroke-width="1.8"/>';
         markup += '<ellipse cx="' + (cx + dx) + '" cy="' + (y + dy) + '" rx="' + (erx * 0.57) + '" ry="' + (ery * 0.69) + '" fill="' + pupil + '"/>';
-        markup += '<circle cx="' + (cx + dx - erx * 0.2) + '" cy="' + (y + dy - ery * 0.3) + '" r="' + Math.max(1.5, erx * 0.24) + '" fill="' + glint + '"/>';
+        markup += '<circle cx="' + (cx + dx - erx * 0.2) + '" cy="' + (y + dy - ery * 0.3) + '" r="' + Math.max(1.6, erx * 0.26) + '" fill="' + glint + '"/>';
+        markup += '<circle cx="' + (cx + dx + erx * 0.2) + '" cy="' + (y + dy + ery * 0.25) + '" r="' + Math.max(1.15, erx * 0.13) + '" fill="' + glint + '" opacity=".9"/>';
         if (wide) {
-          markup += '<circle cx="' + (cx + dx + erx * 0.25) + '" cy="' + (y + dy + ery * 0.25) + '" r="' + Math.max(1.1, erx * 0.13) + '" fill="' + glint + '"/>';
+          markup += '<circle cx="' + (cx + dx - erx * 0.02) + '" cy="' + (y + dy + ery * 0.36) + '" r="' + Math.max(1.1, erx * 0.13) + '" fill="' + glint + '" opacity=".85"/>';
         }
       }
       markup += '</g>';
@@ -328,185 +344,214 @@
 
   function catSvg(state) {
     const fur = "url(#vp-cat-fur)";
-    const dark = "#202331";
-    let content = shadowSvg() +
-      '<path d="M87 90 Q108 90 111 77 Q112 68 104 70" fill="none" stroke="' + dark + '" stroke-width="7" stroke-linecap="round"/>' +
-      feetSvg({ fill: "#202331", y: 106 }) +
-      // Body and little arms.
-      '<ellipse cx="63" cy="92" rx="25" ry="18" fill="' + fur + '"/>' +
-      '<ellipse cx="63" cy="96" rx="13" ry="11.5" fill="#f9f3e8" opacity=".96"/>' +
-      '<ellipse cx="39" cy="94" rx="7" ry="11" transform="rotate(19 39 94)" fill="' + fur + '"/>' +
-      '<ellipse cx="87" cy="94" rx="7" ry="11" transform="rotate(-19 87 94)" fill="' + fur + '"/>' +
-      // Ears.
-      '<path d="M28 43 L23 12 Q24 9 28 12 L51 30 Z" fill="' + dark + '"/>' +
-      '<path d="M98 43 L103 12 Q102 9 98 12 L75 30 Z" fill="' + dark + '"/>' +
-      '<path d="M31 34 L29 19 L43 30 Z" fill="#e89cae"/>' +
-      '<path d="M95 34 L97 19 L83 30 Z" fill="#e89cae"/>' +
-      // Big cat head.
-      '<ellipse cx="63" cy="51" rx="41" ry="34" fill="' + fur + '"/>' +
-      '<ellipse cx="48" cy="63" rx="18" ry="15" fill="#fbf5e9"/>' +
-      '<ellipse cx="78" cy="63" rx="18" ry="15" fill="#fbf5e9"/>' +
-      '<ellipse cx="63" cy="55" rx="39" ry="28" fill="url(#vp-cat-glow)"/>' +
-      // Whiskers.
-      '<g stroke="#f8f2e7" stroke-width="1.8" stroke-linecap="round" opacity=".95">' +
-      '<path d="M33 59 L13 55 M32 65 L12 66 M34 71 L15 77 M93 59 L113 55 M94 65 L114 66 M92 71 L111 77"/></g>' +
-      // Police cap.
-      '<path d="M29 29 Q32 8 63 8 Q94 8 97 29 Z" fill="#161c2b"/>' +
-      '<path d="M35 24 Q38 12 63 12 Q88 12 91 24 Z" fill="#27334d" opacity=".85"/>' +
-      '<path d="M28 27 Q63 36 98 27 L96 32 Q63 42 30 32 Z" fill="#090f1a"/>' +
-      '<path d="M38 29 Q63 35 88 29" fill="none" stroke="#dba842" stroke-width="2.6"/>' +
-      '<circle cx="63" cy="21" r="7" fill="#f0c455" stroke="#8e6421" stroke-width="1.4"/>' +
-      starSvg(63, 21, 4.6, "#fff1ad", 0).replace('class="spark"', 'class="badge-star"').replace(/ style="[^"]*"/, "") +
-      eyesSvg(state, { x1: 45, x2: 81, y: 50, rx: 9.8, ry: 12, eyeFill: "#ffe06b", pupil: "#17151f", eyeStroke: "#1d1c25", brow: "#f7e8af" }) +
-      '<path d="M60 59 Q63 61.5 66 59 Q65 65 63 65 Q61 65 60 59 Z" fill="#e9899c"/>' +
-      mouthSvg(state, { x: 63, y: 68, stroke: "#3c2a2e", fill: "#3b2632", accent: "#f49bae" }) +
+    const dark = "#23293b";
+    let content = shadowSvg({ rx: 33, ry: 6 }) +
+      // A plush curled tail behind the little body.
+      '<path d="M84 94 C103 97 115 84 111 72 C108 65 100 66 100 73 C101 78 105 80 109 76" fill="none" stroke="' + dark + '" stroke-width="8" stroke-linecap="round"/>' +
+      feetSvg({ fill: dark, y: 106.5, rx: 10.5, ry: 5.8, toe: "rgba(255,255,255,.3)" }) +
+      // Squishy body, cream tummy and stubby paws.
+      '<ellipse cx="63" cy="94" rx="23.5" ry="18.5" fill="' + fur + '"/>' +
+      '<ellipse cx="63" cy="97" rx="13" ry="11.5" fill="#fff9ef"/>' +
+      '<ellipse cx="39" cy="94" rx="6.8" ry="10.2" transform="rotate(20 39 94)" fill="' + fur + '"/>' +
+      '<ellipse cx="87" cy="94" rx="6.8" ry="10.2" transform="rotate(-20 87 94)" fill="' + fur + '"/>' +
+      '<ellipse cx="37" cy="99" rx="2.4" ry="2.9" fill="#5b6582" opacity=".42"/>' +
+      '<ellipse cx="89" cy="99" rx="2.4" ry="2.9" fill="#5b6582" opacity=".42"/>' +
+      // Rounded ears with rosy insides.
+      '<path d="M26 46 Q20 31 22 14 Q22 9 27 11 L53 30 Z" fill="' + dark + '"/>' +
+      '<path d="M100 46 Q106 31 104 14 Q104 9 99 11 L73 30 Z" fill="' + dark + '"/>' +
+      '<path d="M30 36 Q27 26 29 18 Q31 16 34 19 L43 31 Q35 32 32 37 Z" fill="#f3a8bb"/>' +
+      '<path d="M96 36 Q99 26 97 18 Q95 16 92 19 L83 31 Q91 32 94 37 Z" fill="#f3a8bb"/>' +
+      // Extra-large round head for maximum chibi softness.
+      '<ellipse cx="63" cy="50" rx="43" ry="36.5" fill="' + fur + '"/>' +
+      '<ellipse cx="54" cy="38" rx="33" ry="24" fill="url(#vp-cat-glow)"/>' +
+      '<ellipse cx="46" cy="64" rx="18" ry="15" fill="#fffaf0"/>' +
+      '<ellipse cx="80" cy="64" rx="18" ry="15" fill="#fffaf0"/>' +
+      '<path d="M27 46 Q31 30 41 24" fill="none" stroke="#8794b4" stroke-width="3.2" stroke-linecap="round" opacity=".35"/>' +
+      // Whiskers and soft blush.
+      '<g stroke="#fff8e9" stroke-width="1.9" stroke-linecap="round" opacity=".96">' +
+      '<path d="M34 59 L14 55 M32 66 L12 66 M35 72 L16 78 M92 59 L112 55 M94 66 L114 66 M91 72 L110 78"/></g>' +
+      blushSvg({ x1: 32, x2: 94, y: 67, rx: 6, ry: 3.4, color: "#ff8fa7", opacity: ".5" }) +
+      // Tiny police cap, tilted just enough to be charming.
+      '<g class="police-cap" transform="rotate(-3 63 27)">' +
+      '<path d="M27 31 Q29 6 63 7 Q97 6 99 31 Z" fill="#1b2337" stroke="#0d1320" stroke-width="2"/>' +
+      '<path d="M35 25 Q39 12 63 12 Q87 12 91 25 Z" fill="#31405f" opacity=".9"/>' +
+      '<path d="M27 29 Q63 40 99 29 L96 35 Q63 45 30 35 Z" fill="#0b1220"/>' +
+      '<path d="M37 30 Q63 37 89 30" fill="none" stroke="#e6b34a" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<circle cx="63" cy="20" r="7.5" fill="#f6ce67" stroke="#906524" stroke-width="1.5"/>' +
+      starSvg(63, 20, 4.9, "#fff3b8", 0).replace('class="spark"', 'class="badge-star"').replace(/ style="[^"]*"/, "") +
+      '<path d="M34 17 Q41 10 52 9" fill="none" stroke="#5e7097" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
+      '</g>' +
+      eyesSvg(state, { x1: 44.5, x2: 81.5, y: 51, rx: 11.7, ry: 14.2, eyeFill: "#ffe777", pupil: "#181722", eyeStroke: "#242635", brow: "#f9ecbb" }) +
+      '<path d="M59.5 61 Q63 59.2 66.5 61 Q66 65.8 63 65.8 Q60 65.8 59.5 61 Z" fill="#f08da2"/>' +
+      '<ellipse cx="61.3" cy="60.8" rx="1.5" ry="1" fill="#fff" opacity=".55"/>' +
+      mouthSvg(state, { x: 63, y: 69, stroke: "#3c2a2e", fill: "#3b2632", accent: "#f49bae" }) +
       extrasSvg(state, { accent: "#ffd868", ink: "#4a3854", paw: "#f5ead8" });
-    return petShell("cat", svgDefs("vp-cat", ["#3a4054", "#171a27"]), content);
+    return petShell("cat", svgDefs("vp-cat", ["#424b62", "#1d2132"]), content);
   }
 
   function kabutaSvg(state) {
     const red = "url(#vp-kabuta-fur)";
-    let content = shadowSvg() +
-      feetSvg({ fill: "#263855", y: 107, rx: 9.5 }) +
-      // Arms and compact body.
-      '<ellipse cx="39" cy="93" rx="8" ry="11" transform="rotate(22 39 93)" fill="#d6433d"/>' +
-      '<ellipse cx="87" cy="93" rx="8" ry="11" transform="rotate(-22 87 93)" fill="#d6433d"/>' +
-      '<rect x="41" y="79" width="44" height="31" rx="15" fill="#2265a0"/>' +
-      '<path d="M45 83 Q63 88 81 83" fill="none" stroke="#48a6da" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle cx="63" cy="94" r="10.5" fill="#f6c84f" stroke="#8d5918" stroke-width="1.7"/>' +
-      starSvg(63, 94, 5.6, "#e84e43", 0).replace('class="spark"', 'class="chest-star"').replace(/ style="[^"]*"/, "") +
-      // Beetle horns.
-      '<path d="M63 8 L71 24 L67 39 L59 39 L55 24 Z" fill="#ffd45a" stroke="#9e641e" stroke-width="1.6"/>' +
-      '<path d="M34 39 L17 22 Q14 19 17 17 L32 27 Z" fill="#f1b93f"/>' +
-      '<path d="M92 39 L109 22 Q112 19 109 17 L94 27 Z" fill="#f1b93f"/>' +
-      '<circle cx="26" cy="26" r="4" fill="#ffe58f"/>' +
-      '<circle cx="100" cy="26" r="4" fill="#ffe58f"/>' +
-      // Helmet head.
-      '<ellipse cx="63" cy="51" rx="39" ry="33" fill="' + red + '" stroke="#822d2d" stroke-width="2"/>' +
-      '<path d="M29 42 Q34 22 60 18" fill="none" stroke="#ff9d86" stroke-width="4" stroke-linecap="round" opacity=".55"/>' +
-      '<ellipse cx="63" cy="60" rx="29" ry="22" fill="#f6e4c0" stroke="#a24a42" stroke-width="1.8"/>' +
-      '<path d="M37 36 Q52 29 63 32 Q74 29 89 36" fill="none" stroke="#9b2d34" stroke-width="2.2" stroke-linecap="round"/>' +
-      eyesSvg(state, { x1: 48, x2: 78, y: 51, rx: 10.2, ry: 11.6, eyeFill: "#8bf4ef", pupil: "#113d5e", eyeStroke: "#17496d", brow: "#7b2632" }) +
-      '<path d="M63 54 L60 62 Q63 64 66 62 Z" fill="#f1a541"/>' +
-      mouthSvg(state, { x: 63, y: 70, stroke: "#4c2b32", fill: "#442634", accent: "#f57a72" }) +
-      '<circle cx="32" cy="65" r="3.2" fill="#ef9b8c" opacity=".7"/><circle cx="94" cy="65" r="3.2" fill="#ef9b8c" opacity=".7"/>' +
+    let content = shadowSvg({ rx: 32, ry: 6 }) +
+      feetSvg({ fill: "#263c60", y: 107, rx: 10.8, ry: 5.8, toe: "rgba(191,214,245,.55)" }) +
+      // Pocket-sized blue suit with rosy little arms.
+      '<ellipse cx="63" cy="96" rx="22" ry="18" fill="#2a7ab5" stroke="#16466a" stroke-width="2"/>' +
+      '<ellipse cx="58" cy="89" rx="13" ry="8" fill="#62b8e8" opacity=".3"/>' +
+      '<ellipse cx="38" cy="94" rx="6.8" ry="10" transform="rotate(22 38 94)" fill="#e44f49" stroke="#8e2c30" stroke-width="1.4"/>' +
+      '<ellipse cx="88" cy="94" rx="6.8" ry="10" transform="rotate(-22 88 94)" fill="#e44f49" stroke="#8e2c30" stroke-width="1.4"/>' +
+      '<circle cx="63" cy="96" r="9.2" fill="#ffd461" stroke="#8d5918" stroke-width="1.8"/>' +
+      '<circle cx="63" cy="96" r="7" fill="none" stroke="#fff0b0" stroke-width="1.3" opacity=".8"/>' +
+      starSvg(63, 96, 5.2, "#e95348", 0).replace('class="spark"', 'class="chest-star"').replace(/ style="[^"]*"/, "") +
+      // Gold beetle antennae with soft rounded silhouette.
+      '<path d="M34 40 Q17 31 13 18 Q11 12 18 13 Q35 16 41 33 Z" fill="#ffd45a" stroke="#9e641e" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<path d="M92 40 Q109 31 113 18 Q115 12 108 13 Q91 16 85 33 Z" fill="#ffd45a" stroke="#9e641e" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<circle cx="19" cy="20" r="3.4" fill="#fff2a8"/><circle cx="107" cy="20" r="3.4" fill="#fff2a8"/>' +
+      '<path d="M63 4 Q69.5 18 69.5 28 Q69.5 36 65 42 L61 42 Q56.5 36 56.5 28 Q56.5 18 63 4 Z" fill="#ffd45a" stroke="#9e641e" stroke-width="1.7"/>' +
+      '<path d="M63 12 Q67 20 66 30" fill="none" stroke="#fff4b9" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>' +
+      // Giant helmet-head makes him read as a tiny plush robot.
+      '<ellipse cx="63" cy="51" rx="42.5" ry="37" fill="' + red + '" stroke="#822d2d" stroke-width="2.2"/>' +
+      '<ellipse cx="54" cy="38" rx="32" ry="24" fill="url(#vp-kabuta-glow)"/>' +
+      '<path d="M28 45 Q33 24 50 18" fill="none" stroke="#ffc0ac" stroke-width="4.2" stroke-linecap="round" opacity=".62"/>' +
+      '<ellipse cx="63" cy="60" rx="32" ry="25" fill="#fff2d5" stroke="#a24a42" stroke-width="1.9"/>' +
+      '<path d="M35 39 Q51 31 63 34 Q75 31 91 39" fill="none" stroke="#9b2d34" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>' +
+      eyesSvg(state, { x1: 47, x2: 79, y: 52, rx: 12.3, ry: 14, eyeFill: "#96f5ed", pupil: "#0e3d5d", eyeStroke: "#17496d", brow: "#7b2632" }) +
+      '<path d="M63 55 L60.2 62.5 Q63 65 65.8 62.5 Z" fill="#f1a541" stroke="#9d5c25" stroke-width="1.1"/>' +
+      '<ellipse cx="61.3" cy="57.5" rx="1.3" ry=".9" fill="#fff" opacity=".55"/>' +
+      blushSvg({ x1: 30, x2: 96, y: 67, rx: 5.6, ry: 3.3, color: "#ef9087", opacity: ".7" }) +
+      mouthSvg(state, { x: 63, y: 71, stroke: "#4c2b32", fill: "#442634", accent: "#f57a72" }) +
       extrasSvg(state, { accent: "#ffd45a", ink: "#42304a", paw: "#e9e2d2" });
-    return petShell("kabuta", svgDefs("vp-kabuta", ["#f45f52", "#b72f38"]), content);
+    return petShell("kabuta", svgDefs("vp-kabuta", ["#ff7061", "#c93441"]), content);
   }
 
   function doraemonSvg(state) {
     const blue = "url(#vp-doraemon-fur)";
-    let content = shadowSvg() +
-      feetSvg({ fill: "#fbfbf3", y: 107, rx: 11.5, toe: "rgba(40,66,110,.25)" }) +
-      '<ellipse cx="63" cy="93" rx="24" ry="19" fill="' + blue + '"/>' +
-      '<ellipse cx="63" cy="95" rx="16" ry="15" fill="#fffdf4"/>' +
-      '<path d="M50 99 Q63 91 76 99 L76 109 Q63 115 50 109 Z" fill="#d7efff" stroke="#79a9cf" stroke-width="1.5"/>' +
-      '<path d="M52 100 Q63 108 74 100" fill="none" stroke="#79a9cf" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<ellipse cx="40" cy="92" rx="7" ry="11" transform="rotate(21 40 92)" fill="' + blue + '"/>' +
-      '<ellipse cx="86" cy="92" rx="7" ry="11" transform="rotate(-21 86 92)" fill="' + blue + '"/>' +
-      '<circle cx="39" cy="101" r="7" fill="#fffdf4" stroke="#83a9c8" stroke-width="1.3"/>' +
-      '<circle cx="87" cy="101" r="7" fill="#fffdf4" stroke="#83a9c8" stroke-width="1.3"/>' +
-      // Big blue head and white face.
-      '<circle cx="63" cy="51" r="39" fill="' + blue + '"/>' +
-      '<ellipse cx="63" cy="60" rx="31" ry="28" fill="#fffdf4"/>' +
-      '<path d="M30 44 Q33 24 58 16" fill="none" stroke="#94d7ff" stroke-width="4" stroke-linecap="round" opacity=".5"/>' +
-      // Eyes, nose, whiskers and classic expression.
-      eyesSvg(state, { x1: 51, x2: 75, y: 43, rx: 10, ry: 13.2, eyeFill: "#ffffff", pupil: "#1d2b40", eyeStroke: "#263b54", brow: "#263b54" }) +
-      '<circle cx="63" cy="57" r="7" fill="#e94d4d" stroke="#9c2831" stroke-width="1.5"/>' +
-      '<ellipse cx="60.5" cy="54.5" rx="2" ry="1.4" fill="#ffd5d5" transform="rotate(-25 60.5 54.5)"/>' +
-      '<path d="M63 64 V72 Q63 81 53 80 M63 72 Q63 81 73 80" fill="none" stroke="#2d3140" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<g stroke="#46516b" stroke-width="1.6" stroke-linecap="round"><path d="M44 62 L23 57 M43 68 L22 69 M44 74 L25 81 M82 62 L103 57 M83 68 L104 69 M82 74 L101 81"/></g>' +
-      // Red collar and golden bell.
-      '<path d="M36 86 Q63 95 90 86" fill="none" stroke="#e6404c" stroke-width="6" stroke-linecap="round"/>' +
-      '<circle cx="63" cy="91" r="7" fill="#ffd459" stroke="#a66b17" stroke-width="1.6"/>' +
-      '<path d="M57 91 H69 M63 94 V98" stroke="#926018" stroke-width="1.5" stroke-linecap="round"/>' +
+    let content = shadowSvg({ rx: 32, ry: 6 }) +
+      feetSvg({ fill: "#fffdf1", y: 107, rx: 12, ry: 6.1, toe: "rgba(54,83,122,.27)" }) +
+      // Round little body with a big cream tummy and dimple pocket.
+      '<ellipse cx="63" cy="96" rx="22.5" ry="18.5" fill="' + blue + '" stroke="#1b77b6" stroke-width="1.6"/>' +
+      '<ellipse cx="63" cy="97" rx="16" ry="15" fill="#fffdf4"/>' +
+      '<path d="M50 101 Q63 94 76 101 L76 109 Q63 115 50 109 Z" fill="#d8efff" stroke="#7faed0" stroke-width="1.6"/>' +
+      '<path d="M53 102 Q63 109 73 102" fill="none" stroke="#7faed0" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<ellipse cx="39" cy="94" rx="6.7" ry="9.8" transform="rotate(22 39 94)" fill="' + blue + '" stroke="#1b77b6" stroke-width="1.3"/>' +
+      '<ellipse cx="87" cy="94" rx="6.7" ry="9.8" transform="rotate(-22 87 94)" fill="' + blue + '" stroke="#1b77b6" stroke-width="1.3"/>' +
+      '<circle cx="37" cy="102" r="6.4" fill="#fffdf4" stroke="#8aafd0" stroke-width="1.4"/>' +
+      '<circle cx="89" cy="102" r="6.4" fill="#fffdf4" stroke="#8aafd0" stroke-width="1.4"/>' +
+      // Big glossy blue head, oversized white face.
+      '<circle cx="63" cy="49.5" r="42" fill="' + blue + '" stroke="#1b77b6" stroke-width="2.2"/>' +
+      '<ellipse cx="54" cy="34" rx="32" ry="23" fill="url(#vp-doraemon-glow)"/>' +
+      '<ellipse cx="63" cy="60" rx="33" ry="28.8" fill="#fffdf4"/>' +
+      '<path d="M28 45 Q35 24 55 16" fill="none" stroke="#b6ebff" stroke-width="4.3" stroke-linecap="round" opacity=".6"/>' +
+      // Sparkly eyes, shiny cherry nose and a wide gentle smile.
+      eyesSvg(state, { x1: 50, x2: 76, y: 42.5, rx: 12.1, ry: 15.1, eyeFill: "#ffffff", pupil: "#203049", eyeStroke: "#263b54", brow: "#2b415d" }) +
+      '<circle cx="63" cy="58" r="7.6" fill="#ef5352" stroke="#9c2831" stroke-width="1.6"/>' +
+      '<ellipse cx="60.2" cy="54.9" rx="2.3" ry="1.55" fill="#ffe2e2" transform="rotate(-25 60.2 54.9)"/>' +
+      '<path d="M63 65.5 V73 Q63 82 52.5 81 M63 73 Q63 82 73.5 81" fill="none" stroke="#2d3140" stroke-width="2.9" stroke-linecap="round"/>' +
+      '<path d="M49 84 Q63 90 77 84" fill="none" stroke="#eebac2" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>' +
+      '<g stroke="#46516b" stroke-width="1.7" stroke-linecap="round"><path d="M42 62 L21 57 M41 68 L20 69 M43 74 L24 81 M84 62 L105 57 M85 68 L106 69 M83 74 L102 81"/></g>' +
+      blushSvg({ x1: 34, x2: 92, y: 68, rx: 5.9, ry: 3.5, color: "#ff99b3", opacity: ".48" }) +
+      // Red collar and a shiny golden bell.
+      '<path d="M36 87 Q63 96 90 87" fill="none" stroke="#e74652" stroke-width="6.2" stroke-linecap="round"/>' +
+      '<circle cx="63" cy="92" r="7.6" fill="#ffd863" stroke="#a66b17" stroke-width="1.7"/>' +
+      '<ellipse cx="60.5" cy="89.5" rx="2.1" ry="1.5" fill="#fff7d1" opacity=".9"/>' +
+      '<path d="M57 92 H69 M63 95 V99" stroke="#926018" stroke-width="1.6" stroke-linecap="round"/>' +
       extrasSvg(state, { accent: "#ffd45a", ink: "#4a405b", paw: "#fffdf4" });
-    return petShell("doraemon", svgDefs("vp-doraemon", ["#55b9ef", "#197fc4"]), content.replace('id="vp-doraemon-glow"', 'id="vp-doraemon-glow"'));
+    return petShell("doraemon", svgDefs("vp-doraemon", ["#66c9f6", "#2188ca"]), content);
   }
 
   function pikachuSvg(state) {
     const yellow = "url(#vp-pikachu-fur)";
-    let content = shadowSvg() +
-      // Lightning tail.
-      '<path d="M88 93 L105 84 L100 78 L118 60 L108 72 L112 77 L91 91 Z" fill="#ffd84b" stroke="#9d701e" stroke-width="2.2" stroke-linejoin="round"/>' +
-      '<path d="M88 93 L97 88 L99 94 Z" fill="#9a6324"/>' +
-      feetSvg({ fill: "#edb735", y: 106, rx: 10.5, toe: "#8b621d" }) +
-      '<ellipse cx="63" cy="92" rx="22" ry="18" fill="' + yellow + '" stroke="#a8751c" stroke-width="1.8"/>' +
-      '<ellipse cx="42" cy="92" rx="6" ry="10" transform="rotate(22 42 92)" fill="' + yellow + '" stroke="#a8751c" stroke-width="1.5"/>' +
-      '<ellipse cx="84" cy="92" rx="6" ry="10" transform="rotate(-22 84 92)" fill="' + yellow + '" stroke="#a8751c" stroke-width="1.5"/>' +
-      // Long ears with black tips.
-      '<path d="M33 45 L18 7 Q16 4 20 5 L49 29 Z" fill="' + yellow + '" stroke="#96651e" stroke-width="2.2"/>' +
-      '<path d="M93 45 L108 7 Q110 4 106 5 L77 29 Z" fill="' + yellow + '" stroke="#96651e" stroke-width="2.2"/>' +
-      '<path d="M21 13 L17 6 Q16 4 20 5 L34 14 Z" fill="#272326"/>' +
-      '<path d="M105 13 L109 6 Q110 4 106 5 L92 14 Z" fill="#272326"/>' +
-      // Round head.
-      '<ellipse cx="63" cy="53" rx="38" ry="33" fill="' + yellow + '" stroke="#a8751c" stroke-width="2"/>' +
-      '<ellipse cx="63" cy="46" rx="33" ry="22" fill="url(#vp-pikachu-glow)"/>' +
-      '<ellipse cx="31" cy="68" rx="8.3" ry="7.6" fill="#f25a55" opacity=".94"/>' +
-      '<ellipse cx="95" cy="68" rx="8.3" ry="7.6" fill="#f25a55" opacity=".94"/>' +
-      eyesSvg(state, { x1: 48, x2: 78, y: 49, rx: 8.8, ry: 11.4, eyeFill: "#30251a", pupil: "#30251a", glint: "#fffdf3", solidEyes: true, brow: "#6d4d19" }) +
-      '<path d="M60.5 59 Q63 57.5 65.5 59 Q64 62 62.2 61.5 Z" fill="#2b2522"/>' +
-      mouthSvg(state, { x: 63, y: 67, stroke: "#5d3c1b", fill: "#4a2c28", accent: "#ffb2a1" }) +
+    let content = shadowSvg({ rx: 33, ry: 6 }) +
+      // Plush lightning-bolt tail.
+      '<path d="M86 95 L104 84 L99 78 L120 57 L109 71 L113 76 L91 92 Z" fill="#ffdc55" stroke="#9d701e" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<path d="M86 95 L96 89 L99 95 Z" fill="#a66b27"/>' +
+      feetSvg({ fill: "#f0bb38", y: 107, rx: 11.3, ry: 5.9, toe: "#91641e" }) +
+      // Soft pear-shaped body with cream tummy.
+      '<ellipse cx="63" cy="96" rx="20.5" ry="17" fill="' + yellow + '" stroke="#a8751c" stroke-width="2.1"/>' +
+      '<ellipse cx="63" cy="101" rx="11" ry="8.8" fill="#ffeda0" opacity=".8"/>' +
+      '<ellipse cx="44" cy="94" rx="5.7" ry="9" transform="rotate(23 44 94)" fill="' + yellow + '" stroke="#a8751c" stroke-width="1.5"/>' +
+      '<ellipse cx="82" cy="94" rx="5.7" ry="9" transform="rotate(-23 82 94)" fill="' + yellow + '" stroke="#a8751c" stroke-width="1.5"/>' +
+      // Long plush ears with dark tips.
+      '<path d="M34 44 Q22 35 16 10 Q14 4 20 6 Q40 14 52 30 Z" fill="' + yellow + '" stroke="#99681f" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M92 44 Q104 35 110 10 Q112 4 106 6 Q86 14 74 30 Z" fill="' + yellow + '" stroke="#99681f" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M19 14 Q16 7 20 6 Q30 8 36 13 Q27 14 23 22 Z" fill="#292321"/>' +
+      '<path d="M107 14 Q110 7 106 6 Q96 8 90 13 Q99 14 103 22 Z" fill="#292321"/>' +
+      // Enormous round head.
+      '<ellipse cx="63" cy="52" rx="41" ry="35.5" fill="' + yellow + '" stroke="#a8751c" stroke-width="2.2"/>' +
+      '<ellipse cx="54" cy="38" rx="32" ry="23" fill="url(#vp-pikachu-glow)"/>' +
+      '<path d="M26 43 Q33 25 52 18" fill="none" stroke="#fff6ad" stroke-width="4.4" stroke-linecap="round" opacity=".62"/>' +
+      '<ellipse cx="29" cy="68" rx="9.4" ry="8.6" fill="#ff6d61" opacity=".96"/>' +
+      '<ellipse cx="97" cy="68" rx="9.4" ry="8.6" fill="#ff6d61" opacity=".96"/>' +
+      '<ellipse cx="26.6" cy="65.4" rx="1.8" ry="1.1" fill="#ffc0b5" opacity=".8"/>' +
+      '<ellipse cx="94.6" cy="65.4" rx="1.8" ry="1.1" fill="#ffc0b5" opacity=".8"/>' +
+      eyesSvg(state, { x1: 47.8, x2: 78.2, y: 49.5, rx: 10.6, ry: 13.2, eyeFill: "#2f261d", pupil: "#2f261d", glint: "#fffdf3", solidEyes: true, brow: "#6d4d19" }) +
+      '<path d="M60.5 59.5 Q63 58.2 65.5 59.5 Q64.2 62.5 63 62.4 Q61.8 62.5 60.5 59.5 Z" fill="#2d2521"/>' +
+      mouthSvg(state, { x: 63, y: 68, stroke: "#5d3c1b", fill: "#4a2c28", accent: "#ffb2a1" }) +
       extrasSvg(state, { accent: "#ffd84b", ink: "#5c431c", paw: "#ffe27e" });
-    return petShell("pikachu", svgDefs("vp-pikachu", ["#ffe56a", "#f5b82e"]), content);
+    return petShell("pikachu", svgDefs("vp-pikachu", ["#ffec83", "#ffc642"]), content);
   }
 
   function gokuSvg(state) {
     const skin = "url(#vp-goku-fur)";
-    const hair = "#191923";
-    let content = shadowSvg() +
-      feetSvg({ fill: "#2c3147", y: 107, rx: 10.8, toe: "#7992bd" }) +
-      // Orange gi, blue undershirt and belt.
-      '<ellipse cx="63" cy="94" rx="24" ry="19" fill="url(#vp-goku-glow)"/>' +
-      '<path d="M41 84 Q63 75 85 84 L89 106 Q63 116 37 106 Z" fill="#f28a2f" stroke="#9a4a20" stroke-width="2"/>' +
-      '<path d="M51 82 L63 92 L75 82 L72 79 L63 86 L54 79 Z" fill="#2e65b3"/>' +
-      '<path d="M40 101 Q63 108 86 101" fill="none" stroke="#2e5c9e" stroke-width="6" stroke-linecap="round"/>' +
-      '<ellipse cx="39" cy="92" rx="7" ry="11" transform="rotate(22 39 92)" fill="#ee8128" stroke="#9a4a20" stroke-width="1.5"/>' +
-      '<ellipse cx="87" cy="92" rx="7" ry="11" transform="rotate(-22 87 92)" fill="#ee8128" stroke="#9a4a20" stroke-width="1.5"/>' +
-      '<circle cx="34" cy="100" r="6" fill="#2e65b3"/><circle cx="92" cy="100" r="6" fill="#2e65b3"/>' +
-      // Spiky black hair silhouette.
-      '<path d="M25 57 L9 42 L24 40 L12 21 L35 29 L36 7 L49 25 L63 1 L75 24 L94 5 L92 29 L115 17 L105 40 L117 45 L101 58 Z" fill="' + hair + '" stroke="#080910" stroke-width="2" stroke-linejoin="round"/>' +
-      '<path d="M36 30 L46 14 L50 29 M63 12 L63 30 M79 14 L81 32" fill="none" stroke="#454b66" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>' +
-      // Face and ears.
-      '<circle cx="27" cy="60" r="7" fill="#f2b98d" stroke="#935536" stroke-width="1.5"/>' +
-      '<circle cx="99" cy="60" r="7" fill="#f2b98d" stroke="#935536" stroke-width="1.5"/>' +
-      '<ellipse cx="63" cy="59" rx="35" ry="31" fill="' + skin + '" stroke="#a36042" stroke-width="2"/>' +
-      '<path d="M32 41 Q44 34 52 35 L55 47 Q46 44 37 49 Z" fill="' + hair + '"/>' +
-      '<path d="M94 41 Q82 34 74 35 L71 47 Q80 44 89 49 Z" fill="' + hair + '"/>' +
-      '<path d="M61 34 Q67 38 74 35" fill="none" stroke="#9a5c3e" stroke-width="2" stroke-linecap="round"/>' +
-      eyesSvg(state, { x1: 49, x2: 77, y: 55, rx: 8.7, ry: 11.2, eyeFill: "#fffdf4", pupil: "#201d27", eyeStroke: "#302a35", brow: "#191923" }) +
-      '<path d="M63 59 Q60 62 63 63 Q66 62 63 59 Z" fill="#d48b69"/>' +
-      mouthSvg(state, { x: 63, y: 70, stroke: "#5a342a", fill: "#4b2b2d", accent: "#e88f86" }) +
+    const hair = "#202138";
+    let content = shadowSvg({ rx: 32, ry: 6 }) +
+      feetSvg({ fill: "#293552", y: 107, rx: 11, ry: 5.9, toe: "#8ba8d4" }) +
+      // Teeny orange gi with a soft round tummy.
+      '<ellipse cx="63" cy="96" rx="21.5" ry="17.8" fill="url(#vp-goku-glow)"/>' +
+      '<path d="M42 84 Q63 77 84 84 L87 106 Q63 115 39 106 Z" fill="#ff9840" stroke="#a45224" stroke-width="2.1"/>' +
+      '<path d="M51 82 L63 93 L75 82 L72 79 L63 86 L54 79 Z" fill="#3470c0"/>' +
+      '<path d="M40 102 Q63 108 86 102" fill="none" stroke="#3263a8" stroke-width="6" stroke-linecap="round"/>' +
+      '<ellipse cx="39" cy="94" rx="6.4" ry="9.6" transform="rotate(22 39 94)" fill="#f58e3b" stroke="#a45224" stroke-width="1.5"/>' +
+      '<ellipse cx="87" cy="94" rx="6.4" ry="9.6" transform="rotate(-22 87 94)" fill="#f58e3b" stroke="#a45224" stroke-width="1.5"/>' +
+      '<circle cx="35" cy="101" r="5.4" fill="#3470c0"/><circle cx="91" cy="101" r="5.4" fill="#3470c0"/>' +
+      '<circle cx="32.5" cy="105" r="4.5" fill="#ffd0a5" stroke="#9f5c3e" stroke-width="1.2"/>' +
+      '<circle cx="93.5" cy="105" r="4.5" fill="#ffd0a5" stroke="#9f5c3e" stroke-width="1.2"/>' +
+      // Rounded, bouncy Super Saiyan hair with soft spikes.
+      '<path d="M27 64 Q12 58 15 46 Q3 38 14 29 Q7 17 24 20 Q24 5 40 15 L39 3 L52 21 Q54 4 63 13 L68 0 L75 18 Q85 8 86 21 Q102 8 99 25 Q115 27 105 43 Q116 52 100 61 Z" fill="' + hair + '" stroke="#0b0c17" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M34 31 Q42 16 52 17 M64 21 Q70 8 75 19 M83 30 Q93 18 96 27" fill="none" stroke="#58658f" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>' +
+      // Pinchable round face with blush and tiny ears.
+      '<circle cx="25.5" cy="61" r="6.5" fill="#f5bd92" stroke="#9b5b3d" stroke-width="1.5"/>' +
+      '<circle cx="100.5" cy="61" r="6.5" fill="#f5bd92" stroke="#9b5b3d" stroke-width="1.5"/>' +
+      '<ellipse cx="63" cy="59" rx="37" ry="32.5" fill="' + skin + '" stroke="#a36042" stroke-width="2.1"/>' +
+      '<ellipse cx="54" cy="44" rx="29" ry="20" fill="url(#vp-goku-glow)"/>' +
+      // Soft fringe hugging the forehead.
+      '<path d="M31 47 Q42 36 54 37 Q50 43 48 50 Q40 45 34 52 Z" fill="' + hair + '"/>' +
+      '<path d="M95 47 Q84 36 72 37 Q76 43 78 50 Q86 45 92 52 Z" fill="' + hair + '"/>' +
+      '<path d="M60 35 Q65 39 72 36" fill="none" stroke="#99593d" stroke-width="2" stroke-linecap="round"/>' +
+      eyesSvg(state, { x1: 48.5, x2: 77.5, y: 56, rx: 9.9, ry: 12.5, eyeFill: "#fffdf4", pupil: "#201d2b", eyeStroke: "#3b2a34", brow: "#1b1c2b" }) +
+      blushSvg({ x1: 34, x2: 92, y: 68, rx: 6.3, ry: 3.4, color: "#f18b77", opacity: ".42" }) +
+      '<path d="M63 60 Q60 63 63 64 Q66 63 63 60 Z" fill="#d48b69"/>' +
+      mouthSvg(state, { x: 63, y: 71, stroke: "#5a342a", fill: "#4b2b2d", accent: "#e88f86" }) +
       extrasSvg(state, { accent: "#ffd34a", ink: "#4e3b30", paw: "#f3b68a" });
-    return petShell("goku", svgDefs("vp-goku", ["#ffcf9e", "#e6a174"]), content);
+    return petShell("goku", svgDefs("vp-goku", ["#ffd9ad", "#f0aa7a"]), content);
   }
 
   function buuSvg(state) {
     const pink = "url(#vp-buu-fur)";
-    let content = shadowSvg() +
-      // Cape edges behind the body.
-      '<path d="M42 86 Q26 95 26 110 L45 112 Z" fill="#5b3a8e" stroke="#332354" stroke-width="1.7"/>' +
-      '<path d="M84 86 Q100 95 100 110 L81 112 Z" fill="#5b3a8e" stroke="#332354" stroke-width="1.7"/>' +
-      feetSvg({ fill: "#f4d3dd", y: 108, rx: 10.3, toe: "#b87a92" }) +
-      // Soft pink body, cream belly, black vest and purple trousers.
-      '<ellipse cx="63" cy="94" rx="24" ry="20" fill="' + pink + '" stroke="#9f5577" stroke-width="1.8"/>' +
-      '<ellipse cx="63" cy="97" rx="16" ry="14" fill="#f7e3b4" stroke="#d4ad62" stroke-width="1.4"/>' +
-      '<path d="M37 86 Q63 94 89 86 L86 94 Q63 103 40 95 Z" fill="#302b3b"/>' +
-      '<path d="M39 103 Q63 112 87 103 L86 111 L40 111 Z" fill="#8058b7" stroke="#49336f" stroke-width="1.5"/>' +
-      // Head tentacle.
-      '<path d="M69 17 Q73 4 84 5 Q78 2 74 8 Q72 14 69 19" fill="none" stroke="#e386a8" stroke-width="5" stroke-linecap="round"/>' +
-      // Huge round head.
-      '<ellipse cx="63" cy="50" rx="42" ry="37" fill="' + pink + '" stroke="#a75a7e" stroke-width="2"/>' +
-      '<ellipse cx="63" cy="40" rx="34" ry="23" fill="url(#vp-buu-glow)"/>' +
-      '<path d="M32 71 Q43 82 56 81" fill="none" stroke="#f3a8c0" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>' +
-      '<path d="M94 71 Q83 82 70 81" fill="none" stroke="#f3a8c0" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>' +
-      // Small eyes, red irises, cheerful face.
-      eyesSvg(state, { x1: 48, x2: 78, y: 47, rx: 10.8, ry: 13.5, eyeFill: "#fffdf7", pupil: "#9e394b", eyeStroke: "#5a3642", brow: "#8c4b64" }) +
-      '<path d="M60 61 Q63 58.5 66 61 Q63 63 60 61 Z" fill="#b66080"/>' +
-      mouthSvg(state, { x: 63, y: 68, stroke: "#6e314b", fill: "#6f2f49", accent: "#ff9dbb" }) +
-      '<circle cx="34" cy="65" r="4" fill="#f28fb1" opacity=".65"/><circle cx="92" cy="65" r="4" fill="#f28fb1" opacity=".65"/>' +
+    let content = shadowSvg({ rx: 33, ry: 6 }) +
+      // Marshmallow-soft cape peeking out behind him.
+      '<path d="M42 86 Q25 96 25 110 Q25 113 29 113 L45 113 Z" fill="#7450a8" stroke="#3b2b5b" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="M84 86 Q101 96 101 110 Q101 113 97 113 L81 113 Z" fill="#7450a8" stroke="#3b2b5b" stroke-width="1.8" stroke-linejoin="round"/>' +
+      feetSvg({ fill: "#ffe2e5", y: 108, rx: 10.8, ry: 5.8, toe: "#c68ca4" }) +
+      // Pillowy pink body, golden tummy, tiny vest and purple trousers.
+      '<ellipse cx="63" cy="97" rx="22.5" ry="18.5" fill="' + pink + '" stroke="#9f5577" stroke-width="2"/>' +
+      '<ellipse cx="63" cy="99" rx="15.2" ry="13.5" fill="#ffedbe" stroke="#d4ad62" stroke-width="1.5"/>' +
+      '<ellipse cx="57.5" cy="93" rx="7" ry="4.3" fill="#fff7d9" opacity=".5"/>' +
+      '<path d="M38 85 Q63 94 88 85 L85 93 Q63 102 41 93 Z" fill="#393247"/>' +
+      '<path d="M39 104 Q63 113 87 104 L86 111 L40 111 Z" fill="#8e66c4" stroke="#4d3774" stroke-width="1.6"/>' +
+      // A single curly head tentacle.
+      '<path d="M68 17 C72 3 86 1 91 8 C95 14 87 18 84 13" fill="none" stroke="#e485ab" stroke-width="5.5" stroke-linecap="round"/>' +
+      '<circle cx="91" cy="8" r="4.7" fill="#f7a6c4"/>' +
+      // Enormous marshmallow head.
+      '<ellipse cx="63" cy="49" rx="45" ry="39.5" fill="' + pink + '" stroke="#a75a7e" stroke-width="2.2"/>' +
+      '<ellipse cx="54" cy="36" rx="36" ry="26" fill="url(#vp-buu-glow)"/>' +
+      '<path d="M27 38 Q36 21 56 15" fill="none" stroke="#ffe4ec" stroke-width="4.3" stroke-linecap="round" opacity=".54"/>' +
+      '<path d="M30 74 Q41 83 54 82 M96 74 Q85 83 72 82" fill="none" stroke="#ffb9ce" stroke-width="3.3" stroke-linecap="round" opacity=".72"/>' +
+      // Big ruby eyes and a sweet rosy face.
+      eyesSvg(state, { x1: 47, x2: 79, y: 47, rx: 12.5, ry: 15.2, eyeFill: "#fffdf7", pupil: "#a23a53", eyeStroke: "#5a3642", brow: "#8c4b64" }) +
+      '<path d="M60 62 Q63 59.3 66 62 Q63 65.2 60 62 Z" fill="#b66080"/>' +
+      mouthSvg(state, { x: 63, y: 69.5, stroke: "#6e314b", fill: "#6f2f49", accent: "#ff9dbb" }) +
+      blushSvg({ x1: 30, x2: 96, y: 67, rx: 7.3, ry: 4.5, color: "#f78cb1", opacity: ".58" }) +
       extrasSvg(state, { accent: "#ffd45a", ink: "#5d3856", paw: "#f5b8cd" });
-    return petShell("buu", svgDefs("vp-buu", ["#ffbed8", "#eb86b0"]), content);
+    return petShell("buu", svgDefs("vp-buu", ["#ffc9e0", "#f397bf"]), content);
   }
 
   const SVG_BUILDERS = {
