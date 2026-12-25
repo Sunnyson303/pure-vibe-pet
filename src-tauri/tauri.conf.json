@@ -36,7 +36,8 @@
         "minHeight": 560,
         "resizable": true,
         "visible": false,
-        "center": true
+        "center": true,
+        "acceptFirstMouse": true
       }
     ],
     "security": {
