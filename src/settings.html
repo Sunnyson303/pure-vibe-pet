@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Vibe Pet 设置</title>
+  <link rel="stylesheet" href="anim.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div id="brand-pet" class="brand-pet" aria-hidden="true"></div>
+        <div>
+          <h1>Vibe Pet</h1>
+          <p>桌面小伙伴</p>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="设置分区">
+        <button class="tab-button is-active" id="tab-pets" role="tab" aria-controls="panel-pets" aria-selected="true" data-tab="pets">
+          <span class="tab-icon" aria-hidden="true">✦</span>
+          <span class="tab-copy"><strong>宠物</strong><small>形象与动画</small></span>
+        </button>
+        <button class="tab-button" id="tab-general" role="tab" aria-controls="panel-general" aria-selected="false" data-tab="general">
+          <span class="tab-icon" aria-hidden="true">◎</span>
+          <span class="tab-copy"><strong>通用</strong><small>大小与行为</small></span>
+        </button>
+        <button class="tab-button" id="tab-sources" role="tab" aria-controls="panel-sources" aria-selected="false" data-tab="sources">
+          <span class="tab-icon" aria-hidden="true">⌘</span>
+          <span class="tab-copy"><strong>接入</strong><small>日志与 Hook</small></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="privacy-card">
+          <div class="privacy-title"><span class="privacy-dot"></span>本地优先</div>
+          <p>只读取本机日志，不上传任何内容。</p>
+        </div>
+        <div class="version-line"><span>Vibe Pet</span><span id="version">v0.1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main" id="main-scroll">
+      <header class="page-head">
+        <div class="page-heading">
+          <p class="eyebrow" id="page-eyebrow">COMPANIONS</p>
+          <h2 id="page-title">宠物</h2>
+          <p class="page-subtitle" id="page-subtitle">选一个陪你写代码的桌面伙伴。</p>
+        </div>
+        <div class="page-actions">
+          <span id="save-status" class="save-status" data-state="saved" role="status" aria-live="polite">已同步</span>
+          <button id="quit-app" class="ghost-button" type="button" title="保存设置并退出 Vibe Pet">退出</button>
+        </div>
+      </header>
+
+      <section class="tab-panel" id="panel-pets" role="tabpanel" aria-labelledby="tab-pets" data-tab="pets">
+        <section class="card pets-card">
+          <div class="section-heading">
+            <div>
+              <h3>选择你的伙伴</h3>
+              <p>内置形象与自定义宠物都在这里，点击即可切换。</p>
+            </div>
+            <span id="pet-count" class="count-chip">6 个</span>
+          </div>
+          <div id="pet-grid" class="pet-grid"></div>
+        </section>
+
+        <section class="card upload-card" id="upload-card">
+          <div class="section-heading compact">
+            <div>
+              <h3>添加自定义宠物</h3>
+              <p>支持 PNG、JPG、WebP、GIF，最大 10MB。</p>
+            </div>
+          </div>
+          <div class="upload-layout">
+            <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="拖入图片或点击选择图片">
+              <div class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 21V7m0 0-5 5m5-5 5 5M6 21v3.5A2.5 2.5 0 0 0 8.5 27h15a2.5 2.5 0 0 0 2.5-2.5V21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="drop-copy">
+                <strong>拖到窗口任意位置</strong>
+                <span>或点击这里选择图片</span>
+              </div>
+            </div>
+            <div class="upload-options">
+              <label class="field" for="upload-name">
+                <span class="field-label">宠物名字 <small>可选</small></span>
+                <input id="upload-name" type="text" maxlength="40" placeholder="例如：团子" autocomplete="off">
+              </label>
+              <label class="check-row" for="remove-bg">
+                <input id="remove-bg" type="checkbox" checked>
+                <span class="check-ui" aria-hidden="true"></span>
+                <span class="check-copy"><strong>自动去除纯色背景</strong><small>移除边缘连通的背景色，裁掉透明边并缩放到 256px 内；GIF 原样保留。</small></span>
+              </label>
+            </div>
+          </div>
+          <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+          <p id="upload-status" class="upload-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section id="custom-editor" class="card custom-editor" hidden></section>
+      </section>
+
+      <section class="tab-panel" id="panel-general" role="tabpanel" aria-labelledby="tab-general" data-tab="general" hidden>
+        <section class="card">
+          <div class="section-heading compact">
+            <div>
+              <h3>外观</h3>
+              <p>让宠物融入你的桌面，而不是挡住你的工作。</p>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label for="pet-size">宠物大小</label>
+              <p>按像素调整形象尺寸，窗口底边保持不动。</p>
+            </div>
+            <div class="range-control">
+              <input id="pet-size" type="range" min="64" max="320" step="1" value="120">
+              <output id="pet-size-value" for="pet-size">120 px</output>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label for="pet-opacity">不透明度</label>
+              <p>调低后宠物会变成若隐若现的桌面影子。</p>
+            </div>
+            <div class="range-control">
+              <input id="pet-opacity" type="range" min="0.3" max="1" step="0.01" value="1">
+              <output id="pet-opacity-value" for="pet-opacity">100%</output>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-heading compact">
+            <div>
+              <h3>行为</h3>
+              <p>控制显示、点击穿透与系统通知。</p>
+            </div>
+          </div>
+          <div class="setting-row switch-row">
+            <div class="setting-copy">
+              <label for="setting-visible">显示宠物</label>
+              <p>隐藏后仍可从菜单栏图标重新显示。</p>
+            </div>
+            <label class="toggle" aria-label="显示宠物">
+              <input id="setting-visible" type="checkbox" checked>
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="setting-row switch-row">
+            <div class="setting-copy">
+              <label for="setting-notify">系统通知</label>
+              <p>等你确认、出错或超过 10 秒的任务完成时通知。首次运行请在系统设置中允许通知权限。</p>
+            </div>
+            <label class="toggle" aria-label="系统通知">
+              <input id="setting-notify" type="checkbox" checked>
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="setting-row switch-row">
+            <div class="setting-copy">
+              <label for="setting-click-through">点击穿透</label>
+              <p>开启后鼠标会穿过宠物窗口；从菜单栏图标关闭它即可恢复。</p>
+            </div>
+            <label class="toggle" aria-label="点击穿透">
+              <input id="setting-click-through" type="checkbox">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" data-tab="sources" hidden>
+        <section class="card">
+          <div class="section-heading compact">
+            <div>
+              <h3>日志来源</h3>
+              <p>每秒读取本机日志。关闭来源后，它的会话会立刻从宠物面板消失。</p>
+            </div>
+          </div>
+          <div class="source-list">
+            <div class="source-row">
+              <span class="source-mark source-claude" aria-hidden="true">C</span>
+              <div class="source-copy"><strong>Claude Code</strong><small>~/.claude/projects</small></div>
+              <label class="toggle" aria-label="Claude Code 来源">
+                <input id="source-claude" type="checkbox" checked>
+                <span class="toggle-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="source-row">
+              <span class="source-mark source-codex" aria-hidden="true">⌘</span>
+              <div class="source-copy"><strong>Codex</strong><small>~/.codex/sessions</small></div>
+              <label class="toggle" aria-label="Codex 来源">
+                <input id="source-codex" type="checkbox" checked>
+                <span class="toggle-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="source-row">
+              <span class="source-mark source-swork" aria-hidden="true">S</span>
+              <div class="source-copy"><strong>SWork</strong><small>~/.swork/users</small></div>
+              <label class="toggle" aria-label="SWork 来源">
+                <input id="source-swork" type="checkbox" checked>
+                <span class="toggle-track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-heading compact">
+            <div>
+              <h3>状态说明</h3>
+              <p>多个会话同时存在时，宠物显示优先级更高的状态。</p>
+            </div>
+          </div>
+          <div id="state-list" class="state-list"></div>
+        </section>
+
+        <section class="card hooks-card">
+          <div class="section-heading compact">
+            <div>
+              <h3>Hook 命令</h3>
+              <p>把命令粘贴到 Agent 的 Hook 配置里即可补充「等你确认」状态。Vibe Pet 不会修改你的任何 Agent 配置。</p>
+            </div>
+          </div>
+          <div class="hook-note"><span class="hook-dot"></span>仅监听本机 <code>127.0.0.1</code>，命令从标准输入读取原生 Hook JSON。</div>
+          <div id="hook-list" class="hook-list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="common.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+[hidden] {
+  display: none !important;
+}
+
+/* Whole-pet motion presets. Custom pets pick one per state in the settings window. */
+.pet-sprite {
+  position: relative;
+  flex: 0 0 auto;
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation-name: vp-breathe;
+  animation-duration: var(--pet-duration, 2.8s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.pet-sprite > svg,
+.pet-sprite > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pet-sprite.anim-sleepy { animation-name: vp-sleepy; }
+.pet-sprite.anim-breathe { animation-name: vp-breathe; }
+.pet-sprite.anim-wobble { animation-name: vp-wobble; }
+.pet-sprite.anim-bounce { animation-name: vp-bounce; }
+.pet-sprite.anim-jump { animation-name: vp-jump; }
+.pet-sprite.anim-pulse { animation-name: vp-pulse; }
+.pet-sprite.anim-shake { animation-name: vp-shake; }
+.pet-sprite.anim-float { animation-name: vp-float; }
+.pet-sprite.anim-sway { animation-name: vp-sway; }
+.pet-sprite.anim-nod { animation-name: vp-nod; }
+.pet-sprite.anim-spin { animation-name: vp-spin; }
+
+@keyframes vp-sleepy {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(0.5%) scale(1.012, 0.985); }
+}
+
+@keyframes vp-breathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-0.6%) scale(1.028, 1.018); }
+}
+
+@keyframes vp-wobble {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+
+@keyframes vp-bounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-4.5%) scale(0.985, 1.025); }
+  55% { transform: translateY(0) scale(1.035, 0.965); }
+  72% { transform: translateY(-1.5%) scale(1, 1); }
+}
+
+@keyframes vp-jump {
+  0%, 52%, 100% { transform: translateY(0) scale(1, 1); }
+  62% { transform: translateY(0) scale(1.045, 0.95); }
+  76% { transform: translateY(-8%) scale(0.985, 1.025); }
+  88% { transform: translateY(-2%) scale(1, 1); }
+}
+
+@keyframes vp-pulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.045); }
+}
+
+@keyframes vp-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-1.8%) rotate(-1.3deg); }
+  40% { transform: translateX(1.8%) rotate(1.3deg); }
+  60% { transform: translateX(-1.3%) rotate(-0.8deg); }
+  80% { transform: translateX(1.1%) rotate(0.8deg); }
+}
+
+@keyframes vp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4%); }
+}
+
+@keyframes vp-sway {
+  0%, 100% { transform: rotate(-3.2deg); }
+  50% { transform: rotate(3.2deg); }
+}
+
+@keyframes vp-nod {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  45% { transform: translateY(2.5%) rotate(-1.6deg); }
+  60% { transform: translateY(1.2%) rotate(1deg); }
+}
+
+@keyframes vp-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Props inside the built-in SVGs. The .cat scope is the shared SVG root class. */
+.cat .blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vp-blink 4.5s ease-in-out infinite;
+}
+
+.cat .zzz text {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vp-zzz 2.5s ease-in-out infinite;
+}
+
+.cat .dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vp-dot 1.4s ease-in-out infinite;
+}
+
+.cat .paw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vp-paw 0.55s ease-in-out infinite;
+}
+
+.cat .paw-right {
+  animation-delay: 0.27s;
+}
+
+.cat .spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vp-spark 1.45s ease-in-out infinite;
+}
+
+.cat .sweat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vp-sweat 1.5s ease-in-out infinite;
+}
+
+.cat .alert {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vp-alert 0.85s ease-in-out infinite;
+}
+
+.cat .sparkles {
+  pointer-events: none;
+}
+
+@keyframes vp-blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.08); }
+  96% { transform: scaleY(1); }
+}
+
+@keyframes vp-zzz {
+  0%, 100% { transform: translate(0, 0) rotate(-5deg); opacity: 0.8; }
+  50% { transform: translate(3px, -4px) rotate(6deg); opacity: 1; }
+}
+
+@keyframes vp-dot {
+  0%, 100% { transform: translateY(0) scale(0.86); opacity: 0.55; }
+  50% { transform: translateY(-3px) scale(1.08); opacity: 1; }
+}
+
+@keyframes vp-paw {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-2.6px) rotate(-4deg); }
+}
+
+@keyframes vp-spark {
+  0%, 100% { transform: scale(0.75) rotate(-12deg); opacity: 0.5; }
+  50% { transform: scale(1.12) rotate(12deg); opacity: 1; }
+}
+
+@keyframes vp-sweat {
+  0%, 100% { transform: translateY(0) scale(0.95); opacity: 0.8; }
+  50% { transform: translateY(4px) scale(1.05); opacity: 1; }
+}
+
+@keyframes vp-alert {
+  0%, 100% { transform: scale(1) rotate(-4deg); }
+  50% { transform: scale(1.13) rotate(4deg); }
+}

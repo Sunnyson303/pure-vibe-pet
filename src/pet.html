@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Vibe Pet</title>
+  <link rel="stylesheet" href="anim.css">
+  <link rel="stylesheet" href="pet.css">
+</head>
+<body>
+  <main id="content">
+    <section id="panel" aria-label="进行中的会话" hidden>
+      <header class="panel-head">
+        <span class="panel-head-title">进行中的会话</span>
+        <span id="panel-count" class="panel-count">0</span>
+      </header>
+      <div id="panel-sessions"></div>
+    </section>
+    <div id="bubble" role="status" aria-live="polite" hidden>
+      <span id="bubble-badge" class="bubble-badge"></span>
+      <span id="bubble-text" class="bubble-text"></span>
+    </div>
+    <section id="stage" aria-label="宠物，拖动可移动窗口，双击或右键打开设置">
+      <div id="sprite-mount"></div>
+    </section>
+  </main>
+  <script src="common.js"></script>
+  <script src="pet.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #f6f2ea; color: #2a2a3a; }
+    body {
+      width: 1280px;
+      padding: 34px 36px 36px;
+      font-family: -apple-system, "SF Pro Text", "PingFang SC", sans-serif;
+    }
+    h1 { margin: 0; font-size: 30px; letter-spacing: -0.04em; }
+    p { margin: 6px 0 22px; font-size: 13px; color: #7f7b85; }
+    table { width: 100%; border-collapse: separate; border-spacing: 8px; table-layout: fixed; }
+    th { padding: 4px 0 8px; color: #8b8379; font-size: 11px; font-weight: 700; }
+    thead th:first-child { text-align: left; width: 126px; }
+    tbody th { text-align: left; font-size: 13px; color: #3f3b4a; white-space: nowrap; }
+    td {
+      height: 132px;
+      border: 1px solid #ebe4d9;
+      border-radius: 16px;
+      background: #fffdf8;
+      box-shadow: 0 5px 14px rgba(68, 54, 37, 0.045);
+      text-align: center;
+    }
+    td svg { width: 112px; height: 112px; display: block; margin: 9px auto 0; overflow: visible; }
+    tbody th small { display: block; margin-top: 4px; color: #a09a99; font-size: 9px; font-weight: 500; }
+    .swatch { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; }
+  </style>
+</head>
+<body>
+  <h1>Vibe Pet · 内置形象</h1>
+  <p>6 个 Q 版伙伴，每个都有 7 种状态表情。</p>
+  <table>
+    <thead>
+      <tr>
+        <th>形象</th>
+        <th>睡觉</th><th>空闲</th><th>思考</th><th>执行</th><th>等你确认</th><th>完成</th><th>出错</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script src="../src/common.js"></script>
+  <script>
+    const colors = {
+      sleeping: "#8b7bb5", idle: "#70a1c8", thinking: "#6175c8", working: "#2388c9",
+      waiting: "#d58226", done: "#329b74", error: "#d24d5e"
+    };
+    const rows = document.getElementById("rows");
+    VP.BUILTINS.forEach(function (pet, index) {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      th.innerHTML = '<span class="swatch" style="background:' + ["#1f2536", "#e7584d", "#57b8ee", "#f8cc3c", "#f18b30", "#ef8eb8"][index] + '"></span>' + pet.name + '<small>' + pet.id + '</small>';
+      tr.appendChild(th);
+      VP.STATE_KEYS.forEach(function (state) {
+        const td = document.createElement("td");
+        td.innerHTML = VP.builtinSvg(pet.id, state);
+        tr.appendChild(td);
+      });
+      rows.appendChild(tr);
+    });
+  </script>
+</body>
+</html>

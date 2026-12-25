@@ -4,3 +4,7 @@ dist/
 .DS_Store
 *.log
 .pnpm-store/
+.preview-shots/
+src/.preview-*
+src/dev-preview-mock.js
+src-tauri/gen/
