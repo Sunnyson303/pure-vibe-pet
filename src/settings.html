@@ -178,11 +178,19 @@
         <section class="card">
           <div class="section-heading compact">
             <div>
-              <h3>日志来源</h3>
-              <p>每秒读取本机日志。关闭来源后，它的会话会立刻从宠物面板消失。</p>
+              <h3>状态来源</h3>
+              <p>关闭来源后，它的会话会立刻从宠物面板消失。</p>
             </div>
           </div>
           <div class="source-list">
+            <div class="source-row">
+              <span class="source-mark source-deepseek" aria-hidden="true">D</span>
+              <div class="source-copy"><strong>DeepSeek Harness</strong><small>本机 Host Hook · 127.0.0.1:47821</small></div>
+              <label class="toggle" aria-label="DeepSeek Harness 来源">
+                <input id="source-deepseek" type="checkbox" checked>
+                <span class="toggle-track" aria-hidden="true"></span>
+              </label>
+            </div>
             <div class="source-row">
               <span class="source-mark source-claude" aria-hidden="true">C</span>
               <div class="source-copy"><strong>Claude Code</strong><small>~/.claude/projects</small></div>
@@ -223,11 +231,11 @@
         <section class="card hooks-card">
           <div class="section-heading compact">
             <div>
-              <h3>Hook 命令</h3>
-              <p>把命令粘贴到 Agent 的 Hook 配置里即可补充「等你确认」状态。Vibe Pet 不会修改你的任何 Agent 配置。</p>
+              <h3>DeepSeek Harness Hook</h3>
+              <p>DeepSeek Harness 通过随项目提供的本机 Host 插件发送会话状态。「等你确认」也会实时出现。</p>
             </div>
           </div>
-          <div class="hook-note"><span class="hook-dot"></span>仅监听本机 <code>127.0.0.1</code>，命令从标准输入读取原生 Hook JSON。</div>
+          <div class="hook-note"><span class="hook-dot"></span>Host 插件 → 本机 <code>127.0.0.1:47821/hook?agent=deepseek</code>。只发送状态，不上传对话内容。</div>
           <div id="hook-list" class="hook-list"></div>
         </section>
       </section>

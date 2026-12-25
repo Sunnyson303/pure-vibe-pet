@@ -1,8 +1,8 @@
 # Vibe Pet
 
-Vibe Pet 是一个 macOS 桌面悬浮宠物。它把 Claude Code、Codex 和 SWork 的本地执行状态，变成一个会思考、工作、等你确认、庆祝和出错的 Q 版小伙伴。
+Vibe Pet 是一个 macOS 桌面悬浮宠物。它把 DeepSeek Harness、Claude Code、Codex 和 SWork 的执行状态，变成一个会思考、工作、等你确认、庆祝和出错的 Q 版小伙伴。
 
-只读取本机日志，不上传任何内容。应用没有网络请求，也不会修改 Claude Code、Codex 或 SWork 的配置文件。
+只读取本机日志并接收本机 Hook，不上传任何内容。应用没有外部网络请求，也不会修改 Claude Code、Codex 或 SWork 的配置文件。
 
 ![内置形象与七种状态](docs/builtin-pets.png)
 
@@ -15,6 +15,7 @@ Vibe Pet 是一个 macOS 桌面悬浮宠物。它把 Claude Code、Codex 和 SWo
 - **六个内置形象**：黑猫警长、卡布达、哆啦A梦、皮卡丘、孙悟空、胖布欧，全部为内联 SVG，每个形象都有七种状态表情。
 - **自定义宠物**：上传 PNG、JPG、WebP 或 GIF；可选纯色背景移除、透明边裁剪和 256px 内缩放。每个状态可独立选择 11 种动画之一并调整速度；GIF 原样保留。
 - **系统通知**：进入「等你确认」、出错，或超过 10 秒的一轮任务完成时通知；点击通知在 Finder 中打开会话目录。
+- **DeepSeek Harness Hook 接入**：随仓库提供的本机 Host 插件监听 Harness 的会话、工具与授权事件，实时同步「思考 / 执行 / 等你确认 / 完成 / 出错」。无需解析 Harness 日志。
 - **菜单栏图标**：显示或隐藏宠物、设置、点击穿透、退出。双击宠物或右键打开设置。
 - **设置窗口**：宠物、通用、接入三个标签页。关闭设置窗口只是隐藏，应用继续在菜单栏运行。
 - **删除保护**：第一次点击「删除宠物」后按钮变为「再点一次确认删除」，3 秒内再点才删除；切换宠物会取消确认状态。
@@ -50,6 +51,9 @@ cargo test --manifest-path src-tauri/Cargo.toml
 # 前端渲染函数测试（Node 内建测试运行器）
 npm run test:js
 
+# DeepSeek Harness Hook 插件测试
+npm run test:dsh
+
 # 重新生成内置形象总览图
 npm run preview:pets
 
@@ -84,7 +88,7 @@ pets/<pet-id>.png
 pets/<pet-id>.gif
 ```
 
-设置采用临时文件加 rename 的原子写入。详细的数据契约（设置字段、Snapshot JSON、Tauri 命令与事件）见 `rebuild.md` 第 6 节。
+设置采用临时文件加 rename 的原子写入。基础数据契约（Snapshot JSON、Tauri 命令与事件）见 `rebuild.md` 第 6 节。DeepSeek Harness 接入在 `sources` 中增加默认开启的 `deepseek`；Hook 载荷增加可选的 `title` 与 `detail` 字段，旧设置和旧 Hook 载荷保持兼容。
 
 Rust 后端按职责拆分：
 
@@ -101,6 +105,7 @@ Rust 后端按职责拆分：
 | `src-tauri/src/sources/` | Claude Code / Codex / SWork 日志解析与监听 |
 | `src-tauri/src/runtime.rs` | 监听、Hook 线程、发布与通知 |
 | `src-tauri/src/window.rs`、`tray.rs` | 窗口与菜单栏 |
+| `dsh-plugin/` | DeepSeek Harness Host 插件：把 Harness 事件转发到本机 Hook |
 
 前端使用原生 HTML、CSS 和 JavaScript，无构建步骤：
 
@@ -111,18 +116,28 @@ Rust 后端按职责拆分：
 | `src/settings.js` / `settings.html` / `settings.css` | 设置窗口的三个标签页 |
 | `src/anim.css` | 11 种动画预设与内置 SVG 细节动画 |
 
-## 接入 Hook
+## DeepSeek Harness Hook
 
-Hook 服务只监听 `127.0.0.1:47821`，处理器为 `POST /hook?agent=claude`（或 `codex`、`swork`）。端口被占用时只打印日志，日志监听仍继续工作。
+Vibe Pet 通过 `dsh-plugin/` 中的 Host 插件接入 DeepSeek Harness（验证版本 `0.3.0-rc.5`）。插件只监听 Harness 的会话事件，并把状态发送到本机 Hook。
 
-把下面的命令按对应 Agent 的 Hook 配置方式添加到用户配置中。命令从标准输入读取原生 Hook JSON，再发送给 Vibe Pet；应用自己不会写入 Agent 配置。
+在 Vibe Pet 仓库目录执行：
 
 ```bash
-curl -s -X POST 'http://127.0.0.1:47821/hook?agent=claude' \
-  -H 'Content-Type: application/json' --data-binary @-
+dsh plugin --profile desktop add ./dsh-plugin
 ```
 
-`agent=codex` 和 `agent=swork` 使用相同命令，只替换查询参数。设置窗口的「接入」标签页提供可复制的三条命令。
+也可以在 DeepSeek Harness 的插件页面添加本地的 `dsh-plugin` 目录。安装后插件显示为 **Vibe Pet 状态同步**，并在 Harness 的「插件」页中保持启用。设置窗口的「接入」标签页也提供安装命令与状态来源开关。
+
+插件上报的内容：
+
+- 会话 ID 与工作目录
+- 首条用户提示词（最多 120 字，作为会话标题）
+- 工具名与简短的参数摘要
+- 思考、执行、等你确认、完成、出错之间的状态转换
+
+`ask_user_question` 显示为「等待你回答」，授权询问显示为「等待授权」。它不会上传对话内容、写文件、运行命令或改变 Agent 的决策；Vibe Pet 未运行时，发送失败会被安静忽略。
+
+Hook 服务只监听 `127.0.0.1:47821`，DeepSeek Harness 的端点是 `POST /hook?agent=deepseek`。底层仍兼容 `agent=claude`、`codex`、`swork`，但设置页的 Hook 接入已以 DeepSeek Harness 为主。端口被占用时只打印日志，日志监听仍继续工作。
 
 Hook 端点没有认证，只影响宠物的显示与通知；请不要把它暴露到非本机地址。
 

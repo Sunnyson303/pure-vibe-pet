@@ -413,6 +413,7 @@
     $("source-claude").checked = Boolean(settings.sources.claude);
     $("source-codex").checked = Boolean(settings.sources.codex);
     $("source-swork").checked = Boolean(settings.sources.swork);
+    $("source-deepseek").checked = Boolean(settings.sources.deepseek);
   }
 
   function renderEverything() {
@@ -486,24 +487,34 @@
     var list = $("hook-list");
     if (!list) return;
     list.replaceChildren();
-    ["claude", "codex", "swork"].forEach(function (agent) {
-      var label = VP.SOURCE_LABELS[agent] || agent;
-      var command = "curl -s -X POST 'http://127.0.0.1:" + hookPort + "/hook?agent=" + agent +
-        "' -H 'Content-Type: application/json' --data-binary @-";
+    var hookUrl = "http://127.0.0.1:" + hookPort + "/hook?agent=deepseek";
+    var items = [
+      {
+        title: "1 · 安装 Host 插件（在项目目录执行）",
+        command: "dsh plugin --profile desktop add ./dsh-plugin",
+        copied: "已复制插件安装命令",
+      },
+      {
+        title: "2 · 本机 Hook 端点（调试用）",
+        command: "curl -s -X POST '" + hookUrl + "' -H 'Content-Type: application/json' --data-binary @-",
+        copied: "已复制 DeepSeek Harness Hook 命令",
+      },
+    ];
+    items.forEach(function (entry) {
       var item = make("div", "hook-item");
       var head = make("div", "hook-head");
-      head.appendChild(make("strong", "", label));
+      head.appendChild(make("strong", "", entry.title));
       var copyButton = make("button", "copy-button", "复制命令");
       copyButton.type = "button";
       copyButton.addEventListener("click", function () {
-        copyText(command).then(function (ok) {
+        copyText(entry.command).then(function (ok) {
           if (!ok) {
             copyButton.textContent = "复制失败";
             showToast("复制失败，请手动选择命令文本");
           } else {
             copyButton.textContent = "已复制";
             copyButton.classList.add("is-copied");
-            showToast("已复制 " + label + " 的 Hook 命令");
+            showToast(entry.copied);
             setTimeout(function () {
               if (!copyButton.isConnected) return;
               copyButton.textContent = "复制命令";
@@ -514,9 +525,12 @@
       });
       head.appendChild(copyButton);
       item.appendChild(head);
-      item.appendChild(make("pre", "", command));
+      item.appendChild(make("pre", "", entry.command));
       list.appendChild(item);
     });
+    var foot = make("p", "hook-foot");
+    foot.textContent = "安装后打开 DeepSeek Harness 的「插件」页，确认「Vibe Pet 状态同步」已启用。插件只在本机发送状态。";
+    list.appendChild(foot);
   }
 
   // ---- Tabs and events ----
@@ -650,7 +664,7 @@
       settings.click_through = Boolean(event.target.checked);
       queueSave();
     });
-    [["source-claude", "claude"], ["source-codex", "codex"], ["source-swork", "swork"]].forEach(function (entry) {
+    [["source-deepseek", "deepseek"], ["source-claude", "claude"], ["source-codex", "codex"], ["source-swork", "swork"]].forEach(function (entry) {
       $(entry[0]).addEventListener("change", function (event) {
         settings.sources[entry[1]] = Boolean(event.target.checked);
         queueSave();

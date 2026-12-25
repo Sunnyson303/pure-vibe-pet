@@ -9,6 +9,7 @@
     "build:app": "tauri build --bundles app",
     "build:dmg": "tauri build --bundles dmg",
     "test:js": "node --test scripts/test-common.mjs",
+    "test:dsh": "node --test dsh-plugin/test.mjs",
     "preview:pets": "./scripts/render_pets.sh",
     "icon": "./scripts/make_icon.sh"
   },

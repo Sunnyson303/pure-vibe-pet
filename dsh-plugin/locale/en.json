@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Vibe Pet status sync",
+    "description": "Sends DeepSeek Harness session, tool, approval and completion status to the local Vibe Pet desktop companion. Only status is sent to 127.0.0.1; conversation content is never uploaded and agent execution is unaffected."
+  }
+}

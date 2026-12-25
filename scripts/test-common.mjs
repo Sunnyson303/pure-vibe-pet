@@ -108,3 +108,7 @@ test("builtin and custom names are resolved for accessibility", () => {
   assert.equal(VP.petName({ pets: [{ id: "pet-1", name: "团子" }] }, "pet-1"), "团子");
   assert.equal(VP.petName({ pets: [] }, "missing"), "黑猫警长");
 });
+
+test("DeepSeek Harness has a source label for hook sessions", () => {
+  assert.equal(VP.SOURCE_LABELS.deepseek, "DeepSeek Harness");
+});

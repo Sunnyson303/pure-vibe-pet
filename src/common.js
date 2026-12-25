@@ -53,6 +53,7 @@
     claude: "Claude Code",
     codex: "Codex",
     swork: "SWork",
+    deepseek: "DeepSeek Harness",
   };
   const BUILTINS = [
     { id: "cat", name: "黑猫警长" },

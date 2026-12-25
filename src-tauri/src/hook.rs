@@ -1,6 +1,7 @@
-//! Mapping native Claude Code / Codex hook payloads to store updates.
+//! Mapping Claude Code / Codex / DeepSeek Harness hook payloads to store updates.
 
 use crate::model::{Agent, PetState};
+use crate::sources::clean_line;
 use crate::store::HookUpdate;
 use serde_json::Value;
 
@@ -13,9 +14,6 @@ fn text<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
 
 /// Map one native hook payload. Unsupported or malformed events are ignored.
 pub fn map_event(agent: Agent, body: &Value, now_ms: i64) -> Option<HookUpdate> {
-    if !matches!(agent, Agent::Claude | Agent::Codex | Agent::Swork) {
-        return None;
-    }
     let id = text(body, "session_id")?.trim();
     if id.is_empty() {
         return None;
@@ -44,13 +42,33 @@ pub fn map_event(agent: Agent, body: &Value, now_ms: i64) -> Option<HookUpdate> 
             (PetState::Waiting, detail("等待授权"), false)
         }
         "Stop" => (PetState::Done, None, false),
+        "Idle" => (PetState::Idle, None, false),
+        "Error" => (
+            PetState::Error,
+            text(body, "message").map(str::to_string),
+            false,
+        ),
         _ => return None,
     };
+    // DSH knows details (its tool arguments differ from Claude's) and prompt
+    // titles before it forwards an event. An explicit detail wins for every
+    // event shape; legacy Claude/Codex hooks never send it.
+    let detail = text(body, "detail")
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(|value| clean_line(value, 200))
+        .or(detail);
+    let title = text(body, "title")
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(|value| clean_line(value, 120))
+        .filter(|value| !value.is_empty());
 
     Some(HookUpdate {
         agent,
         id: id.to_string(),
         cwd: text(body, "cwd").map(str::to_string),
+        title,
         state,
         detail,
         new_turn,
@@ -59,7 +77,7 @@ pub fn map_event(agent: Agent, body: &Value, now_ms: i64) -> Option<HookUpdate> 
 }
 
 /// Parse a raw HTTP/1.1 request head and body. Only POST /hook with an
-/// `agent=claude|codex|swork` query is accepted. The caller always answers 204.
+/// `agent=claude|codex|swork|deepseek` query is accepted. The caller always answers 204.
 pub fn parse_request(head: &str, body: &[u8]) -> Option<(Agent, Value)> {
     if body.len() > MAX_BODY {
         return None;
@@ -198,6 +216,64 @@ mod tests {
             .unwrap();
             assert_eq!(u.agent, agent);
         }
+    }
+
+    #[test]
+    fn deepseek_harness_hook_is_accepted_and_carries_title_and_detail() {
+        let u = map_event(
+            Agent::Deepseek,
+            &json!({
+                "hook_event_name": "UserPromptSubmit", "session_id": "dsh-1",
+                "cwd": "/tmp/dsh-project", "title": "  A long DSH\nprompt  "
+            }),
+            1234,
+        )
+        .unwrap();
+        assert_eq!(u.agent, Agent::Deepseek);
+        assert_eq!(u.state, PetState::Thinking);
+        assert!(u.new_turn);
+        assert_eq!(u.title.as_deref(), Some("A long DSH prompt"));
+
+        let u = map_event(
+            Agent::Deepseek,
+            &json!({
+                "hook_event_name": "PreToolUse", "session_id": "dsh-1",
+                "tool_name": "bash", "detail": "bash  echo hi\n"
+            }),
+            1234,
+        )
+        .unwrap();
+        assert_eq!(u.state, PetState::Working);
+        assert_eq!(u.detail.as_deref(), Some("bash echo hi"));
+    }
+
+    #[test]
+    fn deepseek_error_and_idle_events_map_to_states() {
+        let u = map_event(
+            Agent::Deepseek,
+            &json!({
+                "hook_event_name": "Error", "session_id": "dsh-1",
+                "message": "connection lost"
+            }),
+            1234,
+        )
+        .unwrap();
+        assert_eq!(u.state, PetState::Error);
+        assert_eq!(u.detail.as_deref(), Some("connection lost"));
+        let u = map_event(
+            Agent::Deepseek,
+            &json!({"hook_event_name": "Idle", "session_id": "dsh-1"}),
+            1234,
+        )
+        .unwrap();
+        assert_eq!(u.state, PetState::Idle);
+    }
+
+    #[test]
+    fn deepseek_agent_is_a_valid_hook_query() {
+        let head = "POST /hook?agent=deepseek HTTP/1.1\r\nContent-Length: 2\r\n\r\n";
+        let (agent, _) = parse_request(head, b"{}").unwrap();
+        assert_eq!(agent, Agent::Deepseek);
     }
 
     #[test]

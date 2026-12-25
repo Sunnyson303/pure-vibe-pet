@@ -8,6 +8,8 @@ pub struct HookUpdate {
     pub agent: Agent,
     pub id: String,
     pub cwd: Option<String>,
+    /// Optional title supplied by event bridges that know the prompt title.
+    pub title: Option<String>,
     pub state: PetState,
     pub detail: Option<String>,
     pub new_turn: bool,
@@ -43,6 +45,9 @@ impl Store {
         let key = format!("{}:{}", update.agent.as_str(), update.id);
         if let Some(session) = self.sessions.get_mut(&key) {
             session.state = update.state;
+            if let Some(title) = update.title.as_deref().map(str::trim).filter(|title| !title.is_empty()) {
+                session.title = title.to_string();
+            }
             session.detail = update.detail.clone().unwrap_or_default();
             session.updated_at = update.updated_at;
             if session.cwd.is_empty() {
@@ -60,6 +65,9 @@ impl Store {
 
         let mut session = Session::new(update.agent, update.id, update.updated_at);
         session.state = update.state;
+        if let Some(title) = update.title.as_deref().map(str::trim).filter(|title| !title.is_empty()) {
+            session.title = title.to_string();
+        }
         session.detail = update.detail.unwrap_or_default();
         if let Some(cwd) = update.cwd.as_deref() {
             session.set_cwd(cwd);
@@ -122,6 +130,7 @@ mod tests {
             agent,
             id: id.into(),
             cwd: Some("/tmp/hook-project".into()),
+            title: None,
             state,
             detail: None,
             new_turn: false,
@@ -202,6 +211,23 @@ mod tests {
         assert_eq!(s.project, "log-project");
         assert_eq!(s.title, "Log title");
         assert_eq!(s.detail, "等待授权");
+    }
+
+    #[test]
+    fn hook_title_is_applied_only_when_provided() {
+        let mut store = Store::new();
+        let mut s = Session::new(Agent::Deepseek, "a", 10);
+        s.state = PetState::Working;
+        s.title = "旧标题".into();
+        store.upsert(s);
+        let mut update = hook(Agent::Deepseek, "a", PetState::Working, 20);
+        update.title = Some("DeepSeek Harness 会话".into());
+        store.apply_hook(update);
+        assert_eq!(store.get("deepseek:a").unwrap().title, "DeepSeek Harness 会话");
+
+        let update = hook(Agent::Deepseek, "a", PetState::Done, 30);
+        store.apply_hook(update);
+        assert_eq!(store.get("deepseek:a").unwrap().title, "DeepSeek Harness 会话");
     }
 
     #[test]

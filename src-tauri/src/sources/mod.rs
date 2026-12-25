@@ -167,6 +167,8 @@ pub fn parse_line(tracker: &mut Tracker, line: &Value, now_ms: i64) {
         Agent::Claude => claude::parse_line(tracker, line, now_ms),
         Agent::Codex => codex::parse_line(tracker, line, now_ms),
         Agent::Swork => swork::parse_line(tracker, line, now_ms),
+        // DeepSeek Harness status arrives through its native Host hook plugin.
+        Agent::Deepseek => {}
     }
 }
 
@@ -175,6 +177,7 @@ pub struct SourceRoots {
     pub claude: PathBuf,
     pub codex: PathBuf,
     pub swork: PathBuf,
+    pub deepseek: PathBuf,
 }
 
 impl SourceRoots {
@@ -183,6 +186,7 @@ impl SourceRoots {
             claude: home.join(".claude").join("projects"),
             codex: home.join(".codex").join("sessions"),
             swork: home.join(".swork").join("users"),
+            deepseek: home.join(".dsh").join("sessions"),
         }
     }
 
@@ -191,6 +195,7 @@ impl SourceRoots {
             Agent::Claude => &self.claude,
             Agent::Codex => &self.codex,
             Agent::Swork => &self.swork,
+            Agent::Deepseek => &self.deepseek,
         }
     }
 }
@@ -424,6 +429,11 @@ pub fn session_id_for(agent: Agent, path: &Path) -> String {
             .and_then(|value| value.to_str())
             .unwrap_or("session")
             .to_string(),
+        Agent::Deepseek => path
+            .file_stem()
+            .and_then(|value| value.to_str())
+            .unwrap_or("session")
+            .to_string(),
     }
 }
 
@@ -436,6 +446,7 @@ fn process_changed_file(
     match tracked.agent {
         Agent::Swork => process_swork(tracked, now_ms, store),
         Agent::Claude | Agent::Codex => process_jsonl(tracked, size, now_ms, store),
+        Agent::Deepseek => Ok(()),
     }
 }
 
@@ -764,7 +775,12 @@ mod tests {
         watcher.poll(now, &SourceFlags::default(), false, &mut store);
         assert_eq!(store.len(), 1);
         store.drop_agent(Agent::Claude);
-        let flags = SourceFlags { claude: false, codex: true, swork: true };
+        let flags = SourceFlags {
+            claude: false,
+            codex: true,
+            swork: true,
+            deepseek: true,
+        };
         watcher.poll(now + 1, &flags, false, &mut store);
         assert!(store.is_empty());
         watcher.poll(now + 2, &SourceFlags::default(), true, &mut store);

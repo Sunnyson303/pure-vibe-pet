@@ -41,6 +41,7 @@ pub struct SourceFlags {
     pub claude: bool,
     pub codex: bool,
     pub swork: bool,
+    pub deepseek: bool,
 }
 
 impl Default for SourceFlags {
@@ -49,6 +50,7 @@ impl Default for SourceFlags {
             claude: true,
             codex: true,
             swork: true,
+            deepseek: true,
         }
     }
 }
@@ -59,6 +61,7 @@ impl SourceFlags {
             Agent::Claude => self.claude,
             Agent::Codex => self.codex,
             Agent::Swork => self.swork,
+            Agent::Deepseek => self.deepseek,
         }
     }
 }
@@ -237,7 +240,7 @@ mod tests {
     #[test]
     fn defaults_match_the_contract() {
         let s = Settings::default();
-        assert!(s.sources.claude && s.sources.codex && s.sources.swork);
+        assert!(s.sources.claude && s.sources.codex && s.sources.swork && s.sources.deepseek);
         assert_eq!(s.active_pet, "cat");
         assert_eq!(s.pet_size, 120);
         assert_eq!(s.opacity, 1.0);
@@ -253,10 +256,12 @@ mod tests {
             claude: false,
             codex: true,
             swork: false,
+            deepseek: true,
         };
         assert!(!flags.is_enabled(Agent::Claude));
         assert!(flags.is_enabled(Agent::Codex));
         assert!(!flags.is_enabled(Agent::Swork));
+        assert!(flags.is_enabled(Agent::Deepseek));
     }
 
     #[test]
@@ -407,6 +412,7 @@ mod tests {
         assert_eq!(s.active_pet, "kabuta");
         assert_eq!(s.pet_size, 96);
         assert!(s.sources.claude);
+        assert!(s.sources.deepseek);
         assert!(s.notify);
     }
 

@@ -338,6 +338,7 @@ input[type="range"] { accent-color: #40507d; height: 18px; cursor: pointer; }
 .source-claude { background: #bd7257; }
 .source-codex { background: #2a887d; }
 .source-swork { background: #5c68a8; }
+.source-deepseek { background: #33466f; color: #ffe5a0; }
 .source-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
 .source-copy strong { font-size: 11.5px; font-weight: 680; color: #39374d; }
 .source-copy small { color: #92909b; font-size: 10px; overflow-wrap: anywhere; }
@@ -377,6 +378,9 @@ input[type="range"] { accent-color: #40507d; height: 18px; cursor: pointer; }
 .hook-item pre {
   margin: 0; padding: 7px 10px 9px; color: #4e4b5e; font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
   font-size: 9.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all;
+}
+.hook-foot {
+  margin: 2px 0 0; color: #918a94; font-size: 10px; line-height: 1.55;
 }
 
 .toast {

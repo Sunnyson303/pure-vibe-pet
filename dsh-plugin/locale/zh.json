@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Vibe Pet 状态同步",
+    "description": "将 DeepSeek Harness 的会话状态、工具调用、等待授权与完成事件发送给本机 Vibe Pet 桌面宠物。仅向 127.0.0.1 发送状态，不上传对话内容，也不会影响 Agent 执行。"
+  }
+}

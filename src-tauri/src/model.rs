@@ -19,16 +19,18 @@ pub enum Agent {
     Claude,
     Codex,
     Swork,
+    Deepseek,
 }
 
 impl Agent {
-    pub const ALL: [Agent; 3] = [Agent::Claude, Agent::Codex, Agent::Swork];
+    pub const ALL: [Agent; 4] = [Agent::Claude, Agent::Codex, Agent::Swork, Agent::Deepseek];
 
     pub fn as_str(self) -> &'static str {
         match self {
             Agent::Claude => "claude",
             Agent::Codex => "codex",
             Agent::Swork => "swork",
+            Agent::Deepseek => "deepseek",
         }
     }
 
@@ -37,6 +39,7 @@ impl Agent {
             Agent::Claude => "Claude Code",
             Agent::Codex => "Codex",
             Agent::Swork => "SWork",
+            Agent::Deepseek => "DeepSeek Harness",
         }
     }
 }
@@ -55,6 +58,7 @@ impl FromStr for Agent {
             "claude" => Ok(Agent::Claude),
             "codex" => Ok(Agent::Codex),
             "swork" => Ok(Agent::Swork),
+            "deepseek" => Ok(Agent::Deepseek),
             _ => Err(()),
         }
     }

@@ -1,0 +1,3 @@
+- insert:
+    - id: vibe-pet-hook
+      name: "@local/vibe-pet-hook"
