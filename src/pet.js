@@ -4,6 +4,8 @@
   var settings = null;
   var snapshot = { state: "sleeping", sessions: [] };
   var spriteKey = "";
+  var islandSpriteKey = "";
+  var ISLAND_PET_SIZE = 36;
   var panelHovered = false;
   var panelHideTimer = null;
   var lastRequestedSize = "";
@@ -208,9 +210,19 @@
   function renderIsland() {
     var state = snapshot.state || "sleeping";
     el.island.dataset.state = state;
-    el.islandOrb.dataset.state = state;
-    el.islandIcon.textContent = VP.STATE_ICONS[state] || "·";
     el.islandLabel.textContent = VP.STATE_LABELS[state] || state;
+
+    var petId = settings.active_pet || "cat";
+    var pet = (settings.pets || []).find(function (entry) {
+      return entry.id === petId;
+    });
+    var petKey = [petId, state, pet ? JSON.stringify(pet) : "builtin"].join("|");
+    if (petKey !== islandSpriteKey) {
+      islandSpriteKey = petKey;
+      el.islandPet.replaceChildren(
+        VP.buildSprite(settings, petId, state, ISLAND_PET_SIZE)
+      );
+    }
 
     var top = stateSession(state);
     var inactive = state === "sleeping" || state === "idle";
@@ -447,8 +459,7 @@
       stage: $("stage"),
       spriteMount: $("sprite-mount"),
       island: $("island"),
-      islandOrb: $("island-orb"),
-      islandIcon: $("island-icon"),
+      islandPet: $("island-pet"),
       islandLabel: $("island-label"),
       islandSummary: $("island-summary"),
       islandTime: $("island-time"),
