@@ -23,7 +23,7 @@ Vibe Pet 是一个 macOS 桌面悬浮宠物。它把 DeepSeek Harness、Claude C
 
 ![灵动岛简易模式](docs/island-mode.png)
 
-完整行为规格与数据契约见 [rebuild.md](rebuild.md)。
+完整行为规格与数据契约见 [rebuild.md](rebuild.md)，版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 环境
 
