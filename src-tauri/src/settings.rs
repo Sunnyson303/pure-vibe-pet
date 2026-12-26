@@ -114,7 +114,10 @@ pub struct Settings {
     pub click_through: bool,
     pub visible: bool,
     pub notify: bool,
+    pub simple_mode: bool,
     pub pos: Option<[i32; 2]>,
+    /// Island-mode physical anchor: `[horizontal center X, top Y]`.
+    pub island_pos: Option<[i32; 2]>,
 }
 
 impl Default for Settings {
@@ -128,7 +131,9 @@ impl Default for Settings {
             click_through: false,
             visible: true,
             notify: true,
+            simple_mode: false,
             pos: None,
+            island_pos: None,
         }
     }
 }
@@ -246,7 +251,9 @@ mod tests {
         assert_eq!(s.opacity, 1.0);
         assert!(s.visible && s.notify);
         assert!(!s.click_through);
+        assert!(!s.simple_mode);
         assert_eq!(s.pos, None);
+        assert_eq!(s.island_pos, None);
         assert!(s.pets.is_empty());
     }
 
@@ -414,6 +421,8 @@ mod tests {
         assert!(s.sources.claude);
         assert!(s.sources.deepseek);
         assert!(s.notify);
+        assert!(!s.simple_mode);
+        assert_eq!(s.island_pos, None);
     }
 
     #[test]
@@ -428,12 +437,16 @@ mod tests {
             "click_through",
             "visible",
             "notify",
+            "simple_mode",
             "pos",
+            "island_pos",
         ] {
             assert!(value.get(key).is_some(), "missing {key}");
         }
         assert_eq!(value["sources"]["claude"], true);
         assert_eq!(value["pos"], serde_json::Value::Null);
+        assert_eq!(value["simple_mode"], false);
+        assert_eq!(value["island_pos"], serde_json::Value::Null);
     }
 
     #[test]
@@ -459,6 +472,8 @@ mod tests {
             active_pet: "pet-abc".into(),
             pets: vec![CustomPet::new("pet-abc", "团子", "gif")],
             pos: Some([123, 456]),
+            simple_mode: true,
+            island_pos: Some([640, 92]),
             ..Default::default()
         };
         s.sanitize();

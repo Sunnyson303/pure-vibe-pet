@@ -404,6 +404,7 @@
     $("pet-opacity").value = String(settings.opacity);
     $("pet-opacity-value").textContent = Math.round(Number(settings.opacity) * 100) + "%";
     $("setting-visible").checked = Boolean(settings.visible);
+    $("setting-simple-mode").checked = Boolean(settings.simple_mode);
     $("setting-notify").checked = Boolean(settings.notify);
     $("setting-click-through").checked = Boolean(settings.click_through);
   }
@@ -654,6 +655,10 @@
     });
     $("setting-visible").addEventListener("change", function (event) {
       settings.visible = Boolean(event.target.checked);
+      queueSave();
+    });
+    $("setting-simple-mode").addEventListener("change", function (event) {
+      settings.simple_mode = Boolean(event.target.checked);
       queueSave();
     });
     $("setting-notify").addEventListener("change", function (event) {

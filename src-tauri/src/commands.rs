@@ -49,19 +49,21 @@ pub fn update_settings(
 ) -> Result<(), String> {
     let state = state.inner().clone();
     let now_ms = current_ms();
-    let (next, sources_changed, disabled) = {
+    let (next, sources_changed, mode_changed, disabled) = {
         let mut current = lock(&state.settings);
         let mut next = new;
         next.sanitize();
         // The frontend may send a stale position; only backend window events own it.
         next.pos = current.pos;
+        next.island_pos = current.island_pos;
+        let mode_changed = next.simple_mode != current.simple_mode;
         let sources_changed = next.sources != current.sources;
         let disabled: Vec<Agent> = Agent::ALL
             .into_iter()
             .filter(|agent| !next.sources.is_enabled(*agent))
             .collect();
         *current = next.clone();
-        (next, sources_changed, disabled)
+        (next, sources_changed, mode_changed, disabled)
     };
     if sources_changed {
         state.resync.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -73,6 +75,14 @@ pub fn update_settings(
         }
     }
     save_or_error(&state, &next)?;
+    if mode_changed {
+        match window::reposition_for_mode(&app, &next) {
+            Ok(restored) => state
+                .initial_resize_keep_top
+                .store(restored, std::sync::atomic::Ordering::SeqCst),
+            Err(error) => eprintln!("Vibe Pet: 切换简易模式时调整窗口失败: {error}"),
+        }
+    }
     if let Err(error) = window::apply_settings(&app, &next) {
         eprintln!("Vibe Pet: 应用设置失败: {error}");
     }
@@ -171,7 +181,8 @@ pub fn resize_pet(
     let keep_top = state
         .initial_resize_keep_top
         .swap(false, std::sync::atomic::Ordering::SeqCst);
-    window::resize_anchored(&app, width, height, keep_top)
+    let simple_mode = lock(&state.settings).simple_mode;
+    window::resize_anchored(&app, width, height, keep_top || simple_mode, simple_mode)
 }
 
 #[tauri::command]

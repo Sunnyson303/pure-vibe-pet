@@ -10,6 +10,26 @@
 </head>
 <body>
   <main id="content">
+    <section id="island" aria-label="Vibe Pet 灵动岛" hidden>
+      <div id="island-head">
+        <span id="island-orb" aria-hidden="true"><span id="island-icon"></span></span>
+        <span class="island-copy">
+          <span id="island-label"></span>
+          <span id="island-summary"></span>
+        </span>
+        <span id="island-time"></span>
+        <span id="island-chevron" aria-hidden="true">
+          <svg viewBox="0 0 12 8" width="11" height="8" focusable="false">
+            <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+      <div id="island-expanded" hidden>
+        <div id="island-sessions"></div>
+        <div id="island-empty" hidden>现在没有进行中的会话</div>
+        <div id="island-hint">双击或右键打开设置</div>
+      </div>
+    </section>
     <section id="panel" aria-label="进行中的会话" hidden>
       <header class="panel-head">
         <span class="panel-head-title">进行中的会话</span>

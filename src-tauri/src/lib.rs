@@ -118,9 +118,28 @@ pub fn run() {
                 if let Some(managed) = window.try_state::<Arc<AppState>>() {
                     let state = managed.inner();
                     let mut settings = lock(&state.settings);
-                    let next = [position.x, position.y];
-                    if settings.pos != Some(next) {
-                        settings.pos = Some(next);
+                    let changed = if settings.simple_mode {
+                        let width = window
+                            .outer_size()
+                            .map(|size| size.width as i32)
+                            .unwrap_or(0);
+                        let island_anchor = [position.x + width / 2, position.y];
+                        if settings.island_pos != Some(island_anchor) {
+                            settings.island_pos = Some(island_anchor);
+                            true
+                        } else {
+                            false
+                        }
+                    } else {
+                        let next = [position.x, position.y];
+                        if settings.pos != Some(next) {
+                            settings.pos = Some(next);
+                            true
+                        } else {
+                            false
+                        }
+                    };
+                    if changed {
                         state.pos_dirty.store(true, Ordering::SeqCst);
                     }
                 }

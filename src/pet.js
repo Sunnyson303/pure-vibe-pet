@@ -10,6 +10,7 @@
   var fitQueued = false;
   var drag = null;
   var openingSettings = false;
+  var previousSimpleMode = false;
 
   var el = {};
 
@@ -24,10 +25,33 @@
     return node;
   }
 
+  function isSimpleMode() {
+    return Boolean(settings && settings.simple_mode);
+  }
+
   function activeSessions() {
     return (snapshot.sessions || []).filter(function (session) {
       return ["thinking", "working", "waiting", "error"].indexOf(session.effective) !== -1;
     });
+  }
+
+  function stateSession(state) {
+    var sessions = snapshot.sessions || [];
+    return sessions.find(function (entry) {
+      return entry.effective === state;
+    }) || sessions[0] || null;
+  }
+
+  function islandSessions() {
+    return (snapshot.sessions || []).filter(function (session) {
+      return ["thinking", "working", "waiting", "error", "done"].indexOf(session.effective) !== -1;
+    });
+  }
+
+  function islandCollapsedWidth(state) {
+    if (state === "sleeping" || state === "idle") return 176;
+    if (state === "done" || state === "error") return 288;
+    return 332;
   }
 
   function renderSprite(force) {
@@ -66,9 +90,7 @@
       el.bubble.removeAttribute("data-state");
       return;
     }
-    var session = snapshot.sessions.find(function (entry) {
-      return entry.effective === state;
-    }) || snapshot.sessions[0];
+    var session = stateSession(state);
     if (!session) {
       el.bubble.hidden = true;
       return;
@@ -144,6 +166,36 @@
     return card;
   }
 
+  function makeIslandSession(session) {
+    var state = session.effective || session.state || "working";
+    var label = VP.STATE_LABELS[state] || state;
+    var card = make("article", "island-session");
+    card.dataset.state = state;
+
+    var top = make("div", "island-session-top");
+    top.appendChild(make("span", "island-session-state", label));
+    top.appendChild(makeElapsed(session));
+    card.appendChild(top);
+
+    var detail = make("div", "island-session-detail", session.detail || label);
+    if (session.detail) detail.title = session.detail;
+    card.appendChild(detail);
+
+    var metaParts = [];
+    if (session.project) metaParts.push(session.project);
+    if (session.title) metaParts.push(session.title);
+    var meta = make("div", "island-session-meta", metaParts.join(" · ") || "未命名会话");
+    meta.title = metaParts.join(" · ");
+    card.appendChild(meta);
+
+    if (Array.isArray(session.progress) && session.progress.length === 2 && session.progress[1] > 0) {
+      var progress = makeProgress(session.progress);
+      progress.classList.add("island-session-progress");
+      card.appendChild(progress);
+    }
+    return card;
+  }
+
   function renderPanel() {
     var sessions = activeSessions();
     el.panelSessions.replaceChildren();
@@ -153,9 +205,58 @@
     el.panelCount.textContent = String(sessions.length);
   }
 
-  function updatePanelVisibility() {
-    var show = panelHovered && activeSessions().length > 0;
-    el.panel.hidden = !show;
+  function renderIsland() {
+    var state = snapshot.state || "sleeping";
+    el.island.dataset.state = state;
+    el.islandOrb.dataset.state = state;
+    el.islandIcon.textContent = VP.STATE_ICONS[state] || "·";
+    el.islandLabel.textContent = VP.STATE_LABELS[state] || state;
+
+    var top = stateSession(state);
+    var inactive = state === "sleeping" || state === "idle";
+    var summary;
+    if (!inactive && top) {
+      summary = String(top.detail || "").trim() || String(top.project || "").trim() ||
+        String(top.title || "").trim() || "正在处理";
+      if (Array.isArray(top.progress) && top.progress.length === 2) {
+        summary += " " + top.progress[0] + "/" + top.progress[1];
+      }
+    } else if (state === "idle") {
+      summary = "随时待命";
+    } else {
+      summary = "正在休息";
+    }
+    el.islandSummary.textContent = summary;
+    el.islandSummary.title = summary;
+
+    el.islandTime.replaceChildren();
+    if (!inactive && top) {
+      var time = makeElapsed(top);
+      time.classList.add("island-time-value");
+      el.islandTime.appendChild(time);
+    }
+
+    var sessions = islandSessions();
+    el.islandSessions.replaceChildren();
+    sessions.slice(0, 4).forEach(function (session) {
+      el.islandSessions.appendChild(makeIslandSession(session));
+    });
+    el.islandEmpty.hidden = sessions.length > 0;
+    el.islandEmpty.textContent = state === "done" ? "任务完成了，休息一下。" : "现在没有进行中的会话";
+  }
+
+  function updateHoverState() {
+    if (!settings) return;
+    if (isSimpleMode()) {
+      el.panel.hidden = true;
+      el.bubble.hidden = true;
+      el.islandExpanded.hidden = !panelHovered;
+      el.island.classList.toggle("is-open", panelHovered);
+    } else {
+      el.islandExpanded.hidden = true;
+      el.island.classList.remove("is-open");
+      el.panel.hidden = !(panelHovered && activeSessions().length > 0);
+    }
   }
 
   function updateElapsed() {
@@ -174,14 +275,28 @@
 
   function fitWindow(force) {
     if (!settings) return;
-    var size = Number(settings.pet_size) || 120;
-    var extraAbove = el.bubble.hidden ? 0 : el.bubble.offsetHeight + 5;
-    // Keep the full content inside the backend's 900px maximum height.
-    el.panel.style.maxHeight = Math.max(96, 888 - size - 24 - extraAbove) + "px";
-    var contentHeight = el.content.offsetHeight;
-    var height = Math.max(100, Math.min(900, Math.max(size + 24, contentHeight + 14)));
-    var width = Math.max(360, Math.min(600, size + 60));
-    var requested = width + "x" + height;
+    var width;
+    var height;
+    var requested;
+    if (isSimpleMode()) {
+      var state = snapshot.state || "sleeping";
+      width = panelHovered ? 360 : islandCollapsedWidth(state);
+      // Lay out at the target width before measuring, while the native window
+      // is still its previous width. The top-center resize keeps this smooth.
+      el.content.style.width = width + "px";
+      height = Math.max(44, Math.min(620, el.content.offsetHeight));
+      requested = "island:" + width + "x" + height;
+    } else {
+      el.content.style.width = "";
+      var size = Number(settings.pet_size) || 120;
+      var extraAbove = el.bubble.hidden ? 0 : el.bubble.offsetHeight + 5;
+      // Keep the full content inside the backend's 900px maximum height.
+      el.panel.style.maxHeight = Math.max(96, 888 - size - 24 - extraAbove) + "px";
+      var contentHeight = el.content.offsetHeight;
+      height = Math.max(100, Math.min(900, Math.max(size + 24, contentHeight + 14)));
+      width = Math.max(360, Math.min(600, size + 60));
+      requested = "pet:" + width + "x" + height;
+    }
     if (!force && requested === lastRequestedSize) return;
     lastRequestedSize = requested;
     VP.invoke("resize_pet", { width: width, height: height }).catch(function (error) {
@@ -200,10 +315,39 @@
   }
 
   function renderAll(forceSprite) {
-    renderSprite(Boolean(forceSprite));
-    renderBubble();
-    renderPanel();
-    updatePanelVisibility();
+    if (!settings) return;
+    var simple = isSimpleMode();
+    if (simple !== previousSimpleMode) {
+      previousSimpleMode = simple;
+      panelHovered = false;
+      if (panelHideTimer) {
+        clearTimeout(panelHideTimer);
+        panelHideTimer = null;
+      }
+    }
+    document.body.classList.toggle("mode-island", simple);
+
+    if (simple) {
+      el.island.hidden = false;
+      el.bubble.hidden = true;
+      el.panel.hidden = true;
+      el.stage.hidden = true;
+      el.island.style.opacity = String(
+        Math.max(0.3, Math.min(1, Number(settings.opacity) || 1))
+      );
+      renderIsland();
+      updateHoverState();
+    } else {
+      el.island.hidden = true;
+      el.islandExpanded.hidden = true;
+      el.island.classList.remove("is-open");
+      el.island.style.opacity = "";
+      el.stage.hidden = false;
+      renderSprite(Boolean(forceSprite));
+      renderBubble();
+      renderPanel();
+      updateHoverState();
+    }
     scheduleFit();
   }
 
@@ -221,6 +365,22 @@
     if (!drag) return;
     drag = null;
     el.stage.classList.remove("is-dragging");
+    el.island.classList.remove("is-dragging");
+  }
+
+  function bindSurface(surface) {
+    surface.addEventListener("mousedown", function (event) {
+      if (event.button !== 0) return;
+      drag = { startX: event.screenX, startY: event.screenY, active: false };
+    });
+    surface.addEventListener("dblclick", function (event) {
+      event.preventDefault();
+      openSettings();
+    });
+    surface.addEventListener("contextmenu", function (event) {
+      event.preventDefault();
+      openSettings();
+    });
   }
 
   function bindEvents() {
@@ -230,7 +390,7 @@
         panelHideTimer = null;
       }
       panelHovered = true;
-      updatePanelVisibility();
+      updateHoverState();
       scheduleFit();
     });
     document.body.addEventListener("mouseleave", function () {
@@ -238,15 +398,13 @@
       panelHideTimer = setTimeout(function () {
         panelHideTimer = null;
         panelHovered = false;
-        updatePanelVisibility();
+        updateHoverState();
         scheduleFit();
       }, 250);
     });
 
-    el.stage.addEventListener("mousedown", function (event) {
-      if (event.button !== 0) return;
-      drag = { startX: event.screenX, startY: event.screenY, active: false };
-    });
+    bindSurface(el.stage);
+    bindSurface(el.island);
     window.addEventListener("mousemove", function (event) {
       if (!drag) return;
       if ((event.buttons & 1) === 0) {
@@ -259,6 +417,7 @@
       if (Math.hypot(dx, dy) > 3) {
         drag.active = true;
         el.stage.classList.add("is-dragging");
+        el.island.classList.add("is-dragging");
         var win = VP.currentWindow();
         if (win && win.startDragging) {
           win.startDragging().catch(function (error) {
@@ -271,14 +430,6 @@
     });
     window.addEventListener("mouseup", endDrag);
     window.addEventListener("blur", endDrag);
-    el.stage.addEventListener("dblclick", function (event) {
-      event.preventDefault();
-      openSettings();
-    });
-    el.stage.addEventListener("contextmenu", function (event) {
-      event.preventDefault();
-      openSettings();
-    });
     window.addEventListener("resize", function () {
       scheduleFit();
     });
@@ -295,6 +446,15 @@
       bubbleText: $("bubble-text"),
       stage: $("stage"),
       spriteMount: $("sprite-mount"),
+      island: $("island"),
+      islandOrb: $("island-orb"),
+      islandIcon: $("island-icon"),
+      islandLabel: $("island-label"),
+      islandSummary: $("island-summary"),
+      islandTime: $("island-time"),
+      islandExpanded: $("island-expanded"),
+      islandSessions: $("island-sessions"),
+      islandEmpty: $("island-empty"),
     };
     bindEvents();
     try {
