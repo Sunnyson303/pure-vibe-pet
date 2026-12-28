@@ -3,7 +3,7 @@
 
   var settings = null;
   var hookPort = 47821;
-  var version = "0.1.0";
+  var version = "0.1.1";
   var activeTab = "pets";
   var previewState = "idle";
   var sliderDragging = false;
@@ -731,7 +731,7 @@
       var state = await VP.invoke("get_state");
       settings = state.settings;
       hookPort = state.hook_port || 47821;
-      version = state.version || "0.1.0";
+      version = state.version || "0.1.1";
       $("version").textContent = "v" + version;
       revision = 1;
       savedRevision = 1;

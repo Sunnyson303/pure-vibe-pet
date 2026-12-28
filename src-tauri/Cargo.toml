@@ -1,6 +1,6 @@
 [package]
 name = "vibe-pet"
-version = "0.1.0"
+version = "0.1.1"
 description = "Vibe Pet desktop companion"
 authors = ["Vibe Pet"]
 edition = "2021"

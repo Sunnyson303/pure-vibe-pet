@@ -1,6 +1,6 @@
 {
   "name": "vibe-pet",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "A desktop companion that mirrors local Claude Code, Codex and SWork sessions.",
   "scripts": {

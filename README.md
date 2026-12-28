@@ -81,6 +81,20 @@ npm run build:dmg     # .dmg
 
 打包会嵌入 `src/` 的前端文件。修改前端或图标后需要重新打包并重新打开应用。
 
+### 发布
+
+DMG 会归档到 `release/`，推送 `v*` 版本标签后由 GitHub Actions 自动创建 GitHub Release 并上传对应架构的 DMG：
+
+```bash
+npm run build:dmg
+mkdir -p release
+cp "src-tauri/target/release/bundle/dmg/Vibe Pet_0.1.1_aarch64.dmg" release/
+git tag v0.1.1
+git push origin main v0.1.1
+```
+
+版本标签需与文件名中的版本一致（例如 `v0.1.1` 对应 `Vibe Pet_0.1.1_aarch64.dmg`）。产物发布前请同步更新 `CHANGELOG.md`。
+
 ## 数据集与结构
 
 ```text

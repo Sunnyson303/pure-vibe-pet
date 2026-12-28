@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
+### Added
+
+- GitHub Actions 发布工作流：推送 `v*` 版本标签后自动创建 GitHub Release，并上传 `release/` 中对应的 DMG 产物。
+
+### Changed
+
+- macOS 应用标识由 `cn.shein.vibepet` 改为 `cn.vibepet`，设置与自定义宠物数据目录随之迁移到 `~/Library/Application Support/cn.vibepet/`。
+
+### Removed
+
+- 清理仓库中的重构交接文档和 README 中已过时的数据目录说明。
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
@@ -31,5 +45,6 @@
 - 修复启动时因气泡高度变化导致窗口位置反复漂移的问题；宠物位置与灵动岛位置分别记忆。
 - 灵动岛在空闲时自动缩成更小的胶囊，等待确认时提供脉冲提示。
 
-[Unreleased]: https://github.com/Sunnyson303/pure-vite-pet/commits/main
-[0.1.0]: https://github.com/Sunnyson303/pure-vite-pet/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Sunnyson303/pure-vibe-pet/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Sunnyson303/pure-vibe-pet/releases/tag/v0.1.1
+[0.1.0]: https://github.com/Sunnyson303/pure-vibe-pet/releases/tag/v0.1.0
