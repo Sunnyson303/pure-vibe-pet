@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*"
+    branches:
+      - "release-notes/*"
 
 permissions:
   contents: write
@@ -15,18 +17,53 @@ jobs:
       - name: Check out release source
         uses: actions/checkout@v4
 
-      - name: Create GitHub release and upload the DMG
+      - name: Prepare release notes from CHANGELOG.md
+        env:
+          RELEASE_REF: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          set -euo pipefail
+          if [ "$REF_TYPE" = "branch" ]; then
+            TAG="${RELEASE_REF#release-notes/}"
+          else
+            TAG="$RELEASE_REF"
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          python3 - "$TAG" <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          tag = sys.argv[1]
+          version = tag.removeprefix("v")
+          changelog = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          match = re.search(
+              rf"^## \[{re.escape(version)}\] - .*?(?=^## \[|\Z)",
+              changelog,
+              re.MULTILINE | re.DOTALL,
+          )
+          if not match:
+              raise SystemExit(f"CHANGELOG.md 中找不到 {version} 的条目")
+          pathlib.Path("release-notes.md").write_text(
+              match.group(0).strip() + "\n", encoding="utf-8"
+          )
+          PY
+          test -s release-notes.md
+
+      - name: Create or update the GitHub release and upload the DMG
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version="${GITHUB_REF_NAME#v}"
+          tag="$TAG"
+          version="${tag#v}"
           asset="release/Vibe Pet_${version}_aarch64.dmg"
           test -f "$asset"
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$asset" --clobber
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber
+            gh release edit "$tag" --title "Vibe Pet $tag" --notes-file release-notes.md
           else
-            gh release create "$GITHUB_REF_NAME" "$asset" \
-              --title "Vibe Pet $GITHUB_REF_NAME" \
-              --generate-notes
+            gh release create "$tag" "$asset" \
+              --title "Vibe Pet $tag" \
+              --notes-file release-notes.md
           fi

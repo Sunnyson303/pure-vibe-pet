@@ -13,6 +13,7 @@
 ### Changed
 
 - macOS 应用标识由 `cn.shein.vibepet` 改为 `cn.vibepet`，设置与自定义宠物数据目录随之迁移到 `~/Library/Application Support/cn.vibepet/`。
+- GitHub Release 正文直接展示 `CHANGELOG.md` 中对应版本的变更条目，不再只显示 Full Changelog 链接。
 
 ### Removed
 
